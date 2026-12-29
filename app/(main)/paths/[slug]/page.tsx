@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Check, Lock, ChevronDown } from "lucide-react";
 import Loading from "@/components/loading";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
+import rehypeRaw from "rehype-raw";
 
 interface Step {
   _id: string;
@@ -108,8 +112,10 @@ const PathPage = () => {
                   <h2 className="text-2xl font-bold tracking-tight">{path.sections[activeSection].title}</h2>
                   <span className="text-sm text-slate-400 tabular-nums">{activeSection + 1} / {path.sections.length}</span>
                 </div>
-                <div className="prose prose-slate dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-                  {path.sections[activeSection].body}
+                <div className="prose prose-slate dark:prose-invert max-w-none prose-a:text-red-500 prose-blockquote:border-red-500">
+                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} rehypePlugins={[rehypeRaw]}>
+                    {path.sections[activeSection].body}
+                  </ReactMarkdown>
                 </div>
 
                 <div className="mt-8 flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-800">
