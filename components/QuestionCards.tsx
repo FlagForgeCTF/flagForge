@@ -1,7 +1,16 @@
 import React from "react";
-import { Questions } from "@/interfaces";
 import Link from "next/link";
 import { Check, Users } from "lucide-react";
+
+interface QuestionCardProps {
+  title: string;
+  description: string;
+  category: string;
+  points: number;
+  done: { questionId: string | undefined }[];
+  _id?: string;
+  solveCount?: number;
+}
 
 const QuestionCards = ({
   title,
@@ -11,9 +20,9 @@ const QuestionCards = ({
   done,
   _id,
   solveCount,
-}: Questions) => {
-  const isDone = done.some(
-    (item: { questionId: string | undefined }) => item.questionId === _id
+}: QuestionCardProps) => {
+  const isDone = Array.isArray(done) && done.some(
+    (item) => item.questionId === _id
   );
 
   return (

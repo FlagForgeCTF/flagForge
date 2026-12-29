@@ -145,12 +145,10 @@ export async function GET(
       userId: user._id,
     });
 
-    // Calculate rank
-    const allUsers = await UserSchema.find({})
-      .sort({ totalScore: -1 })
-      .select("_id");
-    const userRank =
-      allUsers.findIndex((u) => u._id.toString() === user._id.toString()) + 1;
+    // Calculate rank: count users with a higher score + 1
+    const userRank = (await UserSchema.countDocuments({
+      totalScore: { $gt: user.totalScore || 0 },
+    })) + 1;
 
     // Validate and set user image
     const userImage = validateUserImage(user.image);

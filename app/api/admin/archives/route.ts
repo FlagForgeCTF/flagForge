@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
 import connect from "@/utils/db";
 import UserSchema from "@/models/userSchema";
+import { requireAdmin } from "@/lib/requireAdmin";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import ArchivedChallenge from "@/models/archivedChallengeSchema";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
@@ -11,42 +12,13 @@ import { existsSync } from "fs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Admin authentication check
-async function isAdmin(email: string): Promise<boolean> {
-  try {
-    await connect();
-    const adminUser = await UserSchema.findOne({
-      email: String(email),
-      role: "Admin",
-    }).lean();
-    return !!adminUser;
-  } catch (error) {
-    console.error("Error checking admin status:", error);
-    return false;
-  }
-}
-
 // POST - Create new archived challenge
 export async function POST(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 },
-      );
-    }
 
     const contentType = req.headers.get("content-type");
     let challengeData: any = {};
@@ -177,6 +149,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const session = await getServerSession(authOptions);
+
     // Create archived challenge
     const archivedChallenge = await ArchivedChallenge.create({
       title: challengeData.title,
@@ -189,7 +163,7 @@ export async function POST(req: NextRequest) {
       category: challengeData.category,
       difficulty: challengeData.difficulty,
       solveCount: challengeData.solveCount || 0,
-      uploadedBy: session.user.email,
+      uploadedBy: session?.user?.email ?? "admin",
     });
 
     return NextResponse.json(
@@ -271,24 +245,10 @@ export async function GET(req: NextRequest) {
 // PUT - Update archived challenge
 export async function PUT(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 },
-      );
-    }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -505,24 +465,11 @@ export async function PUT(req: NextRequest) {
 // DELETE - Delete archived challenge
 export async function DELETE(req: NextRequest) {
   try {
+
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 },
-      );
-    }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

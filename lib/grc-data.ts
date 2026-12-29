@@ -684,6 +684,111 @@ Personal data breaches must be reported to the relevant supervisory authority wi
           },
         ],
       },
+      {
+        id: "soc2",
+        title: "SOC 2 Compliance",
+        description: "Trust Services Criteria for service organisations.",
+        icon: "check-circle",
+        lessons: [
+          {
+            id: "soc2-overview",
+            title: "SOC 2: Trust Services Criteria",
+            duration: "11 min read",
+            content: `**SOC 2 (System and Organization Controls 2)** is an auditing standard developed by the AICPA that evaluates a service organisation's controls relevant to security, availability, processing integrity, confidentiality, and privacy.
+
+**The Five Trust Services Criteria (TSC):**
+
+1. **Security (Common Criteria)** — The system is protected against unauthorised access, both physical and logical. This is the only mandatory criterion; every SOC 2 report must include it.
+
+2. **Availability** — The system is available for operation and use as committed or agreed. Relevant for SaaS platforms with SLA obligations.
+
+3. **Processing Integrity** — System processing is complete, valid, accurate, timely, and authorised. Critical for financial and transaction-processing systems.
+
+4. **Confidentiality** — Information designated as confidential is protected as committed or agreed. Applies to trade secrets, IP, and business-sensitive data.
+
+5. **Privacy** — Personal information is collected, used, retained, disclosed, and disposed of in conformity with the entity's privacy notice and AICPA GAPP. Overlaps with GDPR but is not a substitute.
+
+**SOC 2 Type I vs Type II:**
+- **Type I** — Point-in-time assessment: "Are the controls designed properly as of a specific date?"
+- **Type II** — Period-of-time assessment (typically 6–12 months): "Are the controls operating effectively over time?" Type II is what customers and prospects expect.
+
+**The SOC 2 Audit Process:**
+1. **Readiness Assessment** — Gap analysis against TSC criteria.
+2. **Remediation** — Fix gaps in controls and documentation.
+3. **Observation Period** — Run controls consistently (minimum 3 months for first Type II, typically 6–12 months).
+4. **Audit Fieldwork** — CPA firm tests a sample of controls and reviews evidence.
+5. **Report Issuance** — The auditor issues the SOC 2 report with an opinion.
+
+**Common Control Areas:**
+- Access management and authentication (MFA, least privilege, access reviews)
+- Change management (code review, approval workflows, version control)
+- Incident response (documented plan, tabletop exercises)
+- Vendor management (third-party risk assessments)
+- Data encryption (at rest and in transit)
+- Monitoring and alerting (SIEM, log retention)
+- Employee onboarding and offboarding procedures`,
+            keyTakeaways: [
+              "SOC 2 evaluates controls across five Trust Services Criteria; Security is mandatory.",
+              "Type II (operating effectiveness over time) is the market standard.",
+              "Compliance automation tools (Vanta, Drata) can reduce audit prep from months to weeks.",
+              "SOC 2 reports are shared under NDA — they are not public certifications.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "hipaa",
+        title: "HIPAA Compliance",
+        description: "Protecting health information in the US healthcare ecosystem.",
+        icon: "activity",
+        lessons: [
+          {
+            id: "hipaa-overview",
+            title: "HIPAA: Safeguarding Protected Health Information",
+            duration: "11 min read",
+            content: `**HIPAA (Health Insurance Portability and Accountability Act)** is a US federal law that establishes national standards for protecting sensitive patient health information (PHI). Any organisation that creates, receives, maintains, or transmits PHI must comply.
+
+**Who Must Comply:**
+- **Covered Entities** — Health plans, healthcare providers, and healthcare clearinghouses.
+- **Business Associates** — Any third party that handles PHI on behalf of a covered entity (cloud providers, billing companies, IT vendors, shredding companies).
+- **Subcontractors** — Business associates of business associates are also directly liable under the HITECH Act.
+
+**The Three HIPAA Rules:**
+
+**1. Privacy Rule**
+Establishes standards for the use and disclosure of PHI. Key requirements:
+- Minimum Necessary Standard: access only the PHI required for the task.
+- Patient rights: access, amendment, accounting of disclosures.
+- Notice of Privacy Practices (NPP) must be provided to patients.
+- De-identification standards: Safe Harbor (remove 18 identifiers) or Expert Determination.
+
+**2. Security Rule**
+Requires administrative, physical, and technical safeguards for electronic PHI (ePHI):
+- **Administrative** — Risk analysis, workforce training, contingency planning, assigned security officer.
+- **Physical** — Facility access controls, workstation security, device disposal.
+- **Technical** — Access controls, audit controls, integrity controls, transmission security (encryption).
+
+**3. Breach Notification Rule**
+- Breaches affecting 500+ individuals: notify HHS within 60 days and issue media notice.
+- Breaches affecting fewer than 500: annual report to HHS.
+- Individual notification within 60 days of discovery.
+- Risk assessment determines whether a breach is reportable (four-factor test).
+
+**HIPAA Penalties (HITECH Tier Structure):**
+- Tier 1 (Did Not Know): $100–$50,000 per violation, max $25,000/year.
+- Tier 2 (Reasonable Cause): $1,000–$50,000 per violation, max $100,000/year.
+- Tier 3 (Wilful Neglect, Corrected): $10,000–$50,000 per violation, max $250,000/year.
+- Tier 4 (Wilful Neglect, Not Corrected): $50,000 per violation, max $1.5M/year.
+- Criminal penalties possible for knowing misuse of PHI.`,
+            keyTakeaways: [
+              "HIPAA covers Covered Entities and Business Associates handling PHI.",
+              "Three rules: Privacy (use/disclosure), Security (safeguards for ePHI), Breach Notification.",
+              "Security Rule requires administrative, physical, and technical controls.",
+              "Breach notification timelines are strict: 60 days to individuals and HHS.",
+            ],
+          },
+        ],
+      },
     ],
   },
 

@@ -60,6 +60,7 @@ export async function GET(_: NextRequest, { params }: Params) {
         difficulty: path.difficulty,
         challenges: path.challenges,
         steps,
+        sections: path.sections ?? [],
       },
     });
   } catch (error) {

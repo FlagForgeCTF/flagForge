@@ -2,25 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
 import QuestionModel from "@/models/qustionsSchema";
 import { HttpStatusCode } from "axios";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
-import userSchema from "@/models/userSchema";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-    const session = await getServerSession(authOptions);
-
-    if (!session?.user?.email) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: HttpStatusCode.Unauthorized });
-    }
-
-    const user = await userSchema.findOne({ email: session.user.email });
-    if (!user || user.role !== "Admin") {
-      return NextResponse.json({ message: "Unauthorized" }, { status: HttpStatusCode.Unauthorized });
-    }
 
     const searchParams = request.nextUrl.searchParams;
     const page = parseInt(searchParams.get("page") ?? "1", 10);

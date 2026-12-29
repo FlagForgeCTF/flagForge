@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
 import UserSchema from "@/models/userSchema";
+import { requireAdmin } from "@/lib/requireAdmin";
 import UserQuestionModel from "@/models/userQuestionSchema";
 
 export const runtime = "nodejs";
@@ -10,22 +9,6 @@ export const runtime = "nodejs";
 // Helper function to create error responses
 function createErrorResponse(message: string, status: number) {
   return NextResponse.json({ success: false, message }, { status });
-}
-
-async function isAdmin(email: string): Promise<boolean> {
-  try {
-    await connect();
-
-    const adminUser = await UserSchema.findOne({
-      email: email,
-      role: "Admin",
-    }).lean();
-
-    return !!adminUser;
-  } catch (error) {
-    console.error("Error checking admin status:", error);
-    return false;
-  }
 }
 
 async function getUserCompletionStats(user: any) {
@@ -51,20 +34,10 @@ async function getUserCompletionStats(user: any) {
 
 export async function GET(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return createErrorResponse("Unauthorized", 401);
-    }
-
-    // Check if user is admin (now queries database)
-    if (!(await isAdmin(session.user.email))) {
-      return createErrorResponse(
-        "Access denied. Admin privileges required.",
-        403
-      );
-    }
 
     const users = await UserSchema.find({})
       .select("name email image totalScore customBadges createdAt")

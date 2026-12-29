@@ -11,6 +11,7 @@ interface PathSummary {
   difficulty: string;
   total: number;
   completed: number;
+  sectionCount: number;
 }
 
 const PathsPage = () => {
@@ -45,6 +46,7 @@ const PathsPage = () => {
         ) : (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {paths.map((path) => {
+              const isContentPath = path.sectionCount > 0 && path.total === 0;
               const percent = path.total ? Math.round((path.completed / path.total) * 100) : 0;
               return (
                 <li key={path._id}>
@@ -54,25 +56,40 @@ const PathsPage = () => {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h2 className="font-semibold">{path.title}</h2>
-                      <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-                        {path.difficulty}
-                      </span>
+                      <div className="flex gap-2 shrink-0">
+                        {isContentPath && (
+                          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            Guide
+                          </span>
+                        )}
+                        <span className="rounded-full bg-amber-100 dark:bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                          {path.difficulty}
+                        </span>
+                      </div>
                     </div>
                     <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-400">{path.description}</p>
-                    <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-                      <span>{path.completed}/{path.total} steps</span>
-                      <span className="tabular-nums">{percent}%</span>
-                    </div>
-                    <div
-                      className="mt-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
-                      role="progressbar"
-                      aria-valuenow={percent}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`${path.title} progress`}
-                    >
-                      <div className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-400" style={{ width: `${percent}%` }} />
-                    </div>
+                    {isContentPath ? (
+                      <div className="mt-4 text-xs text-slate-500">
+                        {path.sectionCount} sections
+                      </div>
+                    ) : (
+                      <>
+                        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                          <span>{path.completed}/{path.total} steps</span>
+                          <span className="tabular-nums">{percent}%</span>
+                        </div>
+                        <div
+                          className="mt-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
+                          role="progressbar"
+                          aria-valuenow={percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`${path.title} progress`}
+                        >
+                          <div className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-400" style={{ width: `${percent}%` }} />
+                        </div>
+                      </>
+                    )}
                   </Link>
                 </li>
               );

@@ -17,11 +17,20 @@ export interface AuthProviderProps {
   children: ReactNode;
 }
 
+export interface CustomBadge {
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  assignedAt?: Date;
+  assignedBy: string;
+}
+
 export interface Users {
   email: string;
   image?: string;
   name?: string;
-  customBadges?:string;
+  customBadges?: CustomBadge[];
   questionsDone?: string[];
   totalScore?: number;
   role?: string;
@@ -30,9 +39,7 @@ export interface Users {
 export interface Hint {
   _id?: string;
   text: string;
-  content:string;
   pointsDeduction: number;
-  description:string;
 }
 
 export interface Questions {
@@ -43,7 +50,7 @@ export interface Questions {
   flag?: string;
   isSolved?: boolean;
   addilinks?: string;
-  done: any;
+  done: boolean;
   _id?: string;
   link?: string;
   challengeFile?: string;

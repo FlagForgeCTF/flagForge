@@ -1,29 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import connect from "@/utils/db";
-import BadgeTemplate from "@/models/badgeTemplate";
-import { getServerSession } from "next-auth/next";
-import UserSchema from "@/models/userSchema";
+import BadgeTemplate from "@/models/badgeTemplateSchema";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 export const runtime = "nodejs";
-
-async function requireAdmin(request: NextRequest) {
-  const session = await getServerSession();
-  if (!session || !session.user || !session.user.email) {
-    return NextResponse.json(
-      { success: false as false, error: "Not authenticated" },
-      { status: 401 }
-    );
-  }
-  await connect();
-  const user = await UserSchema.findOne({ email: session.user.email });
-  if (!user || user.role !== "Admin") {
-    return NextResponse.json(
-      { success: false as false, error: "Admin privileges required" },
-      { status: 403 }
-    );
-  }
-  return null; // Means admin check passed
-}
 
 // Type definitions
 interface BadgeTemplateRequest {
@@ -46,7 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     await connect();
     // Admin check
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck) return adminCheck;
 
     console.log("Fetching badge templates");
@@ -80,7 +60,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     // Admin check
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck) return adminCheck;
 
     // Parse request body

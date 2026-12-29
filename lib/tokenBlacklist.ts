@@ -69,7 +69,8 @@ export class TokenBlacklistService {
       return isBlacklisted;
     } catch (error) {
       console.error('❌ Error checking token blacklist:', error);
-      return false;
+      // Fail closed: treat Redis errors as blacklisted to prevent revoked sessions from passing
+      return true;
     }
   }
 
@@ -115,7 +116,13 @@ export class TokenBlacklistService {
 
   static async getAllBlacklisted(): Promise<string[]> {
     try {
-      const keys = await redis.keys('blacklist:*');
+      const keys: string[] = [];
+      let cursor: number | string = 0;
+      do {
+        const result: [string, string[]] = await redis.scan(cursor, { match: 'blacklist:*', count: 100 });
+        cursor = result[0];
+        keys.push(...result[1]);
+      } while (String(cursor) !== "0");
       return keys.map(key => key.replace('blacklist:', ''));
     } catch (error) {
       console.error('❌ Error getting all blacklisted tokens:', error);
@@ -125,7 +132,7 @@ export class TokenBlacklistService {
 
   static async getBlacklistCount(): Promise<number> {
     try {
-      const keys = await redis.keys('blacklist:*');
+      const keys = await TokenBlacklistService.getAllBlacklisted();
       return keys.length;
     } catch (error) {
       console.error('❌ Error getting blacklist count:', error);

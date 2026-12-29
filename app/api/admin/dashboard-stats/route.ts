@@ -1,52 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
 import connect from "@/utils/db";
 import UserSchema from "@/models/userSchema";
+import { requireAdmin } from "@/lib/requireAdmin";
 import QuestionModel from "@/models/qustionsSchema";
-import BadgeTemplate from "@/models/badgeTemplate";
+import BadgeTemplate from "@/models/badgeTemplateSchema";
 import UserQuestionModel from "@/models/userQuestionSchema";
 import ArchivedChallenge from "@/models/archivedChallengeSchema";
 
 export const runtime = "nodejs";
 
-// Admin authentication check
-async function isAdmin(email: string): Promise<boolean> {
-  try {
-    await connect();
-    const adminUser = await UserSchema.findOne({
-      email: email,
-      role: "Admin",
-    }).lean();
-    return !!adminUser;
-  } catch (error) {
-    console.error("Error checking admin status:", error);
-    return false;
-  }
-}
-
 export async function GET(req: NextRequest) {
   try {
-    await connect();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    // Check if user is admin
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Access denied. Admin privileges required.",
-        },
-        { status: 403 }
-      );
-    }
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
 
     // Get all statistics in parallel for better performance
     const [

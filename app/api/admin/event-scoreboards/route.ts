@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import connect from "@/utils/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
-import connect from "@/utils/db";
-import UserSchema from "@/models/userSchema";
 import EventScoreboard from "@/models/eventScoreboardSchema";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
@@ -10,21 +10,6 @@ import { existsSync } from "fs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-// Admin authentication check
-async function isAdmin(email: string): Promise<boolean> {
-  try {
-    await connect();
-    const adminUser = await UserSchema.findOne({
-      email: { $eq: email },
-      role: "Admin",
-    }).lean();
-    return !!adminUser;
-  } catch (error) {
-    console.error("Error checking admin status:", error);
-    return false;
-  }
-}
 
 // GET - Fetch event scoreboards
 export async function GET(req: NextRequest) {
@@ -78,24 +63,10 @@ export async function GET(req: NextRequest) {
 // POST - Create new event scoreboard
 export async function POST(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 }
-      );
-    }
 
     const contentType = req.headers.get("content-type");
     let scoreboardData: any = {};
@@ -180,11 +151,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const session = await getServerSession(authOptions);
+
     // Create new event scoreboard
     const newScoreboard = new EventScoreboard({
       ...scoreboardData,
       eventImage,
-      uploadedBy: session.user.email,
+      uploadedBy: session?.user?.email ?? "admin",
     });
 
     await newScoreboard.save();
@@ -206,24 +179,10 @@ export async function POST(req: NextRequest) {
 // PUT - Update event scoreboard
 export async function PUT(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 }
-      );
-    }
 
     const { searchParams } = new URL(req.url);
     const scoreboardId = searchParams.get("id");
@@ -372,24 +331,10 @@ export async function PUT(req: NextRequest) {
 // DELETE - Delete event scoreboard
 export async function DELETE(req: NextRequest) {
   try {
+    const adminCheck = await requireAdmin();
+    if (adminCheck) return adminCheck;
+
     await connect();
-
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    // Check admin privileges
-    if (!(await isAdmin(session.user.email))) {
-      return NextResponse.json(
-        { success: false, message: "Admin privileges required" },
-        { status: 403 }
-      );
-    }
 
     const { searchParams } = new URL(req.url);
     const scoreboardId = searchParams.get("id");

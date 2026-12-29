@@ -8,34 +8,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import mongoose from "mongoose";
 import UserHintModel from "@/models/userHintSchema";
+import ChatHintModel from "@/models/chatHint";
 
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "YOUR_KEY_HERE";
-
-// Schema for chat hint tracking
-const chatHintSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  questionId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Question",
-    required: true,
-  },
-  hintRequests: [
-    {
-      timestamp: { type: Date, default: Date.now },
-      message: String,
-      hintLevel: String,
-      pointsDeducted: { type: Number, default: 0 },
-    },
-  ],
-  totalPointsDeducted: { type: Number, default: 0 },
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now },
-});
-
-chatHintSchema.index({ userId: 1, questionId: 1 }, { unique: true });
-
-const ChatHintModel =
-  mongoose.models.ChatHint || mongoose.model("ChatHint", chatHintSchema);
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
 // Helper function to determine if message is asking for a hint
 function isHintRequest(message: string): boolean {
@@ -168,10 +143,17 @@ export async function POST(req: NextRequest) {
         .map((h: any) => `Hint ${h.i + 1}: ${h.text}`)
         .join("\n") || "None unlocked yet.";
 
-    // Construct context
+    if (!OPENROUTER_API_KEY) {
+      return NextResponse.json(
+        { reply: "Chat assistant is not configured." },
+        { status: 503 },
+      );
+    }
+
+    // Construct context — the flag is never included in the prompt
     const systemPrompt = `
-You are FlagForge's CTF assistant, your name is Hintsye. 
-Help the user understand and solve the challenge but never reveal the flag directly. 
+You are FlagForge's CTF assistant, your name is Hintsye.
+Help the user understand and solve the challenge but never reveal the flag directly.
 Provide progressive guidance based on hints.
 
 Challenge: ${question.title}
@@ -183,7 +165,7 @@ Hints:\n${hints}
 User's requested hint level: ${hintLevel}
 
 IMPORTANT GUIDELINES:
-- Never reveal the flag at any cost. The flag format is always FLAG{...}Forge or flag{...}forge
+- Never reveal the flag. Do not output anything matching FLAG{...} or flag{...} under any circumstances.
 - Provide progressive hints that guide thinking without giving away the solution
 - Encourage learning and problem-solving skills
 - If asked directly for the flag, refuse politely and encourage independent solving
@@ -216,6 +198,9 @@ Respond in a helpful, encouraging tone.
     let reply =
       data?.choices?.[0]?.message?.content ||
       "Sorry, I couldn't generate a hint.";
+
+    // Strip any flag-like patterns the LLM may have leaked
+    reply = reply.replace(/(?:FLAG|flag)\{[^}]*\}(?:Forge|forge)?/g, "[REDACTED]");
 
     // If this was a hint request, deduct points and update tracking
     if (isRequestingHint) {

@@ -1,31 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
 import connectDB from "@/utils/db";
-import userSchema from "@/models/userSchema";
 import ResourceModel from "@/models/Resource";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 const RESOURCES_PER_PAGE = 12;
-
-// authorization middleware
-async function requireAdmin(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user || !session.user.email) {
-    return NextResponse.json(
-      { success: false, error: "Not authenticated" },
-      { status: 401 }
-    );
-  }
-  await connectDB();
-  const user = await userSchema.findOne({ email: session.user.email });
-  if (!user || user.role !== "Admin") {
-    return NextResponse.json(
-      { success: false, error: "Admin privileges required" },
-      { status: 403 }
-    );
-  }
-  return null; // Means admin check passed
-}
 
 // GET /api/resources
 export async function GET(request: NextRequest) {
@@ -98,7 +76,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/resources
 export async function POST(request: NextRequest) {
-  const adminCheck = await requireAdmin(request);
+  const adminCheck = await requireAdmin();
   if (adminCheck) return adminCheck; // Return if not admin
   try {
     await connectDB();
@@ -163,7 +141,7 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/resources
 export async function DELETE(request: NextRequest) {
-  const adminCheck = await requireAdmin(request);
+  const adminCheck = await requireAdmin();
   if (adminCheck) return adminCheck; // Return if not admin
   try {
     await connectDB();

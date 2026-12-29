@@ -4,29 +4,10 @@ import { writeFile, mkdir, unlink } from "fs/promises";
 import path from "path";
 import { existsSync } from "fs";
 import connect from "@/utils/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authOptions";
-import BadgeImageModel from "@/models/badgeTemplateSchema";
-import userSchema from "@/models/userSchema";
+import BadgeImageModel from "@/models/badgeImage";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 export const runtime = "nodejs";
-
-// Admin check helper
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user?.email) {
-    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  }
-  await connect();
-  const user = await userSchema.findOne({ email: session.user.email });
-  if (!user || user.role !== "Admin") {
-    return NextResponse.json(
-      { error: "Admin privileges required" },
-      { status: 403 }
-    );
-  }
-  return null;
-}
 
 // POST /api/admin/badge-images
 export async function POST(request: NextRequest) {

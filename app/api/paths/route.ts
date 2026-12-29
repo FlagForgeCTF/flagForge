@@ -28,6 +28,7 @@ export async function GET() {
         difficulty: p.difficulty,
         total: p.challenges.length,
         completed: p.challenges.filter((id: unknown) => solved.has(String(id))).length,
+        sectionCount: p.sections?.length ?? 0,
       })),
     });
   } catch (error) {

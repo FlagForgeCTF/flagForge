@@ -2,14 +2,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
-const protectedRoutes = [
-  '/api/admin',
-  '/roles/developers/admins',
-  '/api/badges',
-  '/api/badge-templates',
-  '/resources/upload',
-];
-
 const adminOnlyRoutes = [
   '/api/admin',
   '/roles/developers/admins',
@@ -21,11 +13,11 @@ const adminOnlyRoutes = [
 export async function adminMiddleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtectedRoute = protectedRoutes.some(route =>
+  const isAdminRoute = adminOnlyRoutes.some(route =>
     pathname.startsWith(route)
   );
 
-  if (!isProtectedRoute) {
+  if (!isAdminRoute) {
     return NextResponse.next();
   }
 
@@ -45,10 +37,6 @@ export async function adminMiddleware(request: NextRequest) {
     url.searchParams.set('callbackUrl', pathname);
     return NextResponse.redirect(url);
   }
-
-  const isAdminRoute = adminOnlyRoutes.some(route =>
-    pathname.startsWith(route)
-  );
 
   if (isAdminRoute) {
     const role = (token.role as string | undefined) || 'User';

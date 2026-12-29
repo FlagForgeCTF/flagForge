@@ -10,27 +10,8 @@ import {
   AssignBadgeSuccessResponse,
   AssignBadgeErrorResponse,
 } from "@/types/assignBadge";
-import { getServerSession } from "next-auth";
+import { requireAdmin } from "@/lib/requireAdmin";
 export const runtime = "nodejs";
-
-async function requireAdmin(request: NextRequest) {
-  const session = await getServerSession();
-  if (!session || !session.user || !session.user.email) {
-    return NextResponse.json(
-      { success: false as false, error: "Not authenticated" },
-      { status: 401 }
-    );
-  }
-  await connect();
-  const user = await UserSchema.findOne({ email: session.user.email });
-  if (!user || user.role !== "Admin") {
-    return NextResponse.json(
-      { success: false as false, error: "Admin privileges required" },
-      { status: 403 }
-    );
-  }
-  return null; // Means admin check passed
-}
 
 // POST - Assign a badge to a user
 export async function POST(
@@ -41,7 +22,7 @@ export async function POST(
     await connect();
     console.log("Database connected successfully");
     // Check admin privileges
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck) return adminCheck;
 
     const body = await request.json();
@@ -300,7 +281,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<any>> {
   try {
     await connect();
     console.log("GET request - Database connected");
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck) return adminCheck;
 
     const { searchParams } = new URL(request.url);
@@ -363,7 +344,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<any>> {
 export async function DELETE(request: NextRequest): Promise<NextResponse<any>> {
   try {
     await connect();
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck) return adminCheck;
     console.log("DELETE request - Database connected");
 

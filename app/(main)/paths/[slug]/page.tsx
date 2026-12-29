@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Check, Lock } from "lucide-react";
+import { ArrowLeft, Check, Lock, ChevronDown } from "lucide-react";
 import Loading from "@/components/loading";
 
 interface Step {
@@ -14,11 +14,17 @@ interface Step {
   locked: boolean;
 }
 
+interface Section {
+  title: string;
+  body: string;
+}
+
 interface PathDetail {
   title: string;
   description: string;
   difficulty: string;
   steps: Step[];
+  sections: Section[];
 }
 
 const PathPage = () => {
@@ -26,6 +32,7 @@ const PathPage = () => {
   const [path, setPath] = useState<PathDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeSection, setActiveSection] = useState(0);
 
   useEffect(() => {
     fetch(`/api/paths/${encodeURIComponent(slug)}`, { cache: "no-store" })
@@ -48,6 +55,88 @@ const PathPage = () => {
     );
   }
 
+  const isContentPath = path.sections.length > 0;
+
+  if (isContentPath) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+          <Link
+            href="/paths"
+            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" /> All paths
+          </Link>
+
+          <div className="mt-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-bold tracking-tight">{path.title}</h1>
+              <span className="rounded-full bg-amber-100 dark:bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                {path.difficulty}
+              </span>
+            </div>
+            <p className="mt-3 text-slate-600 dark:text-slate-400">{path.description}</p>
+          </div>
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+            {/* Section nav */}
+            <nav className="lg:sticky lg:top-20 lg:self-start">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Sections</h2>
+              <ol className="space-y-1">
+                {path.sections.map((section, i) => (
+                  <li key={i}>
+                    <button
+                      onClick={() => setActiveSection(i)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        i === activeSection
+                          ? "bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 font-medium"
+                          : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-slate-200"
+                      }`}
+                    >
+                      <span className="text-slate-400 mr-2 tabular-nums">{i + 1}.</span>
+                      {section.title}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            {/* Content area */}
+            <article className="min-w-0">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold tracking-tight">{path.sections[activeSection].title}</h2>
+                  <span className="text-sm text-slate-400 tabular-nums">{activeSection + 1} / {path.sections.length}</span>
+                </div>
+                <div className="prose prose-slate dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                  {path.sections[activeSection].body}
+                </div>
+
+                <div className="mt-8 flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-800">
+                  <button
+                    onClick={() => setActiveSection(Math.max(0, activeSection - 1))}
+                    disabled={activeSection === 0}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Previous
+                  </button>
+                  <button
+                    onClick={() => setActiveSection(Math.min(path.sections.length - 1, activeSection + 1))}
+                    disabled={activeSection === path.sections.length - 1}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-red-600 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Next <ArrowLeft className="h-4 w-4 rotate-180" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Challenge-based path (original layout)
   const completed = path.steps.filter((s) => s.solved).length;
   const percent = path.steps.length ? Math.round((completed / path.steps.length) * 100) : 0;
 

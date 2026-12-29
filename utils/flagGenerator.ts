@@ -48,7 +48,8 @@ export function generateGUID(): string {
  * Similar to GZCTf's team hash implementation
  */
 export function generateTeamHash(userId: string, questionId: string, salt?: string): string {
-    const combinedSalt = salt || process.env.FLAG_SALT || 'default-salt';
+    const combinedSalt = salt || process.env.FLAG_SALT;
+    if (!combinedSalt) throw new Error("FLAG_SALT environment variable is required");
     const data = `${combinedSalt}::${userId}::${questionId}`;
     const hash = crypto.createHash('sha256').update(data).digest('hex');
     // Return middle 12 characters like GZCTf
