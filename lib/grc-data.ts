@@ -1047,6 +1047,498 @@ Start with Security+ to build a baseline, then pursue CISA or CRISC based on whe
       },
     ],
   },
+
+  // ─────────────────────────────────────────────────────────────
+  // MODULE 6: AUDIT & ASSURANCE
+  // ─────────────────────────────────────────────────────────────
+  {
+    id: "audit-assurance",
+    slug: "audit-assurance",
+    title: "Audit & Assurance",
+    description:
+      "Internal audits, external assessments, continuous monitoring, and building an evidence-driven assurance programme.",
+    icon: "clipboard-list",
+    color: "from-cyan-600 to-sky-700",
+    badge: "Core Skill",
+    difficulty: "Intermediate",
+    estimatedTime: "65 min",
+    topics: [
+      {
+        id: "internal-audit",
+        title: "Internal Audit Fundamentals",
+        description: "Planning, executing, and reporting internal security audits.",
+        icon: "search",
+        lessons: [
+          {
+            id: "audit-lifecycle",
+            title: "The Internal Audit Lifecycle",
+            duration: "12 min read",
+            content: `Internal audits are your organisation's quality check on its own controls. Unlike external audits (conducted by independent third parties), internal audits are performed by or on behalf of the organisation itself to identify weaknesses before an external auditor does.
+
+**Why Internal Audits Matter:**
+- **ISO 27001 Clause 9.2** mandates internal audits at planned intervals.
+- **SOC 2** expects evidence of internal monitoring and testing of controls.
+- **Regulators** view a mature internal audit function as a sign of a well-governed organisation.
+
+**The Internal Audit Lifecycle:**
+
+**1. Planning**
+- Define audit scope (which controls, systems, or processes will be tested).
+- Identify audit criteria (which standard or policy are you auditing against).
+- Build the audit schedule (annual audit plan covering all relevant areas).
+- Assign auditors who are independent of the area being audited (objectivity is non-negotiable).
+
+**2. Preparation**
+- Review prior audit findings and outstanding remediation items.
+- Request relevant documentation (policies, procedures, system configurations, access lists).
+- Prepare the audit checklist or test plan aligned to the standard's control objectives.
+
+**3. Execution (Fieldwork)**
+- **Document review** — Are policies current, approved, and communicated?
+- **Interviews** — Do staff understand their roles and responsibilities?
+- **Observation** — Are physical controls actually in place?
+- **Technical testing** — Sample access reviews, configuration checks, log analysis.
+- **Evidence collection** — Screenshot, export, or reference every finding.
+
+**4. Reporting**
+- Classify findings: **Nonconformity** (control is missing or failing), **Observation** (improvement opportunity), or **Positive Finding** (noteworthy good practice).
+- Assign severity: Major Nonconformity (significant risk), Minor Nonconformity (limited risk).
+- For each finding: describe what was expected, what was found, the evidence, and a recommended corrective action.
+
+**5. Follow-Up**
+- Track corrective actions to closure.
+- Verify effectiveness of remediation (don't just tick "done" — retest).
+- Feed findings into the risk register and management review.`,
+            keyTakeaways: [
+              "Internal audits are mandatory under ISO 27001 and expected by SOC 2.",
+              "Auditor independence from the area being audited is non-negotiable.",
+              "Findings are classified as Major NC, Minor NC, Observation, or Positive.",
+              "Follow-up must verify that corrective actions actually fixed the issue.",
+            ],
+          },
+          {
+            id: "audit-evidence",
+            title: "Building an Evidence Library",
+            duration: "10 min read",
+            content: `The difference between a painful audit season and a smooth one is almost always evidence management. Organisations that maintain a continuous evidence library are audit-ready at any time.
+
+**What Counts as Evidence?**
+Evidence must demonstrate that a control is designed correctly AND operating effectively. Types include:
+- **Policies and procedures** — Must be approved, version-controlled, and communicated.
+- **System screenshots** — Configuration settings, access control lists, encryption status.
+- **Automated exports** — Vulnerability scan reports, SIEM alerts, training completion logs.
+- **Meeting minutes** — Management review meetings, risk committee meetings, change advisory board records.
+- **Sign-off records** — Approvals for access requests, change requests, exception requests.
+
+**Evidence Quality Criteria:**
+1. **Relevant** — Directly supports the control being tested.
+2. **Complete** — Covers the full audit period (not just a single day).
+3. **Accurate** — Reflects the actual state of the control.
+4. **Timely** — Collected during (not before or after) the audit period.
+5. **Tamper-evident** — Stored in a system where modifications are logged.
+
+**Evidence Collection Strategies:**
+- **Automated collection** — Compliance platforms (Vanta, Drata, Tugboat Logic) pull evidence directly from tools like AWS, GitHub, Okta, Jira. This is the gold standard.
+- **Scheduled exports** — Monthly exports from key systems, stored in a structured folder hierarchy.
+- **Event-driven capture** — Screenshot or export triggered by a specific event (e.g. quarterly access review completed).
+
+**Organising Evidence:**
+Map evidence to controls using a **control-evidence matrix**. Each control in your SoA or compliance framework maps to one or more pieces of evidence. This matrix becomes your auditor's roadmap.
+
+**Common Mistakes:**
+- Collecting evidence only when an audit is announced (audit panic).
+- Saving evidence with no naming convention or folder structure.
+- Storing evidence in personal drives instead of a shared, controlled repository.
+- Assuming a policy document alone proves a control is operating.`,
+            keyTakeaways: [
+              "Continuous evidence collection eliminates audit-season panic.",
+              "Evidence must be relevant, complete, accurate, timely, and tamper-evident.",
+              "A control-evidence matrix maps each control to its supporting evidence.",
+              "Automated evidence collection from tools like AWS and Okta is the gold standard.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "external-audit",
+        title: "External Audits & Assessments",
+        description: "Preparing for and surviving third-party certification and compliance audits.",
+        icon: "check-circle",
+        lessons: [
+          {
+            id: "audit-preparation",
+            title: "Preparing for an External Audit",
+            duration: "11 min read",
+            content: `External audits are conducted by independent third parties — certification bodies (ISO 27001), CPA firms (SOC 2), or Qualified Security Assessors (PCI DSS). The goal is to get a clean opinion with minimal findings.
+
+**Before the Audit:**
+
+**1. Readiness Assessment (3–6 months before)**
+- Conduct a gap analysis against the audit criteria.
+- Prioritise and remediate critical gaps.
+- Ensure the internal audit programme has completed its cycle.
+- Verify that management review has been conducted.
+
+**2. Evidence Preparation (1–2 months before)**
+- Compile the evidence library mapped to audit criteria.
+- Confirm all policies are current and approved.
+- Verify that training records are complete.
+- Run access reviews and address any stale accounts.
+- Test backup and recovery procedures.
+
+**3. Team Preparation (2–4 weeks before)**
+- Brief control owners on what they may be asked.
+- Conduct mock interviews with key staff.
+- Identify and brief an audit liaison (single point of contact for the auditor).
+- Prepare a secure workspace for the auditor (if on-site).
+
+**During the Audit:**
+- Provide the audit liaison as a single point of contact.
+- Respond to evidence requests promptly — delays raise red flags.
+- If the auditor identifies a gap, do not argue. Acknowledge it, understand the expectation, and propose a corrective action.
+- Take notes on every finding — the final report should not contain surprises.
+- If you disagree with a finding, present evidence calmly. Auditors can and do change their mind when presented with clear evidence.
+
+**After the Audit:**
+- Review the draft report carefully for factual errors.
+- Develop a Corrective Action Plan (CAP) for each finding with clear ownership and deadlines.
+- Track CAP progress and report to management.
+- For ISO 27001: surveillance audits occur annually; recertification every three years.`,
+            keyTakeaways: [
+              "Start readiness assessment 3–6 months before the external audit.",
+              "An audit liaison should be the single point of contact for the auditor.",
+              "Never argue with findings during the audit — present evidence calmly.",
+              "Corrective Action Plans need clear ownership, deadlines, and tracking.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "continuous-monitoring",
+        title: "Continuous Control Monitoring",
+        description: "Moving from point-in-time audits to continuous assurance.",
+        icon: "activity",
+        lessons: [
+          {
+            id: "ccm-overview",
+            title: "Continuous Control Monitoring (CCM)",
+            duration: "10 min read",
+            content: `Traditional auditing is a snapshot — it tells you that controls were working at a point in time. Continuous Control Monitoring (CCM) shifts assurance from periodic to ongoing, catching control failures as they happen rather than months later.
+
+**Why CCM Matters:**
+- Point-in-time audits create a false sense of security between audit cycles.
+- Attackers exploit the gap between "what the audit tested" and "what changed since."
+- Regulators and customers increasingly expect continuous assurance, not annual certificates.
+
+**CCM Architecture:**
+
+**Layer 1: Automated Evidence Collection**
+Integrate with operational tools to continuously pull evidence:
+- **Identity/Access** — Okta, Azure AD, AWS IAM: monitor for privilege escalation, stale accounts, MFA exceptions.
+- **Infrastructure** — AWS Config, Azure Policy, GCP Security Command Center: detect configuration drift.
+- **Code/DevOps** — GitHub, GitLab: track code review compliance, branch protection, secrets scanning.
+- **Endpoints** — CrowdStrike, SentinelOne, Intune: monitor agent coverage, patch status.
+
+**Layer 2: Control Testing Rules**
+Define automated checks against control objectives:
+- "All production servers must have endpoint protection agent installed" → alert if any server lacks coverage.
+- "No IAM user may have console access without MFA" → alert on exception.
+- "All code changes require at least one approved review" → alert on direct pushes to main.
+
+**Layer 3: Dashboard and Alerting**
+- Real-time control health dashboard visible to GRC and security teams.
+- Alerts on control failures routed to the responsible owner.
+- Trend reporting for management review.
+
+**Maturity Model:**
+1. **Manual** — Spreadsheets, annual audits, manual evidence collection.
+2. **Periodic Automation** — Monthly automated reports, some integrations.
+3. **Continuous Monitoring** — Real-time dashboards, automated alerting on control failures.
+4. **Predictive** — ML-driven anomaly detection, risk scoring, automated remediation workflows.`,
+            keyTakeaways: [
+              "CCM shifts assurance from annual snapshots to real-time monitoring.",
+              "Three layers: automated evidence collection, control testing rules, dashboard/alerting.",
+              "Integrate with identity, infrastructure, DevOps, and endpoint tools.",
+              "Start with the highest-risk controls and expand coverage incrementally.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // MODULE 7: INCIDENT RESPONSE & BUSINESS CONTINUITY
+  // ─────────────────────────────────────────────────────────────
+  {
+    id: "incident-continuity",
+    slug: "incident-continuity",
+    title: "Incident Response & Business Continuity",
+    description:
+      "Incident response planning, breach management, business continuity, and disaster recovery from a GRC perspective.",
+    icon: "activity",
+    color: "from-rose-600 to-pink-700",
+    badge: "Critical",
+    difficulty: "Intermediate",
+    estimatedTime: "70 min",
+    topics: [
+      {
+        id: "incident-response",
+        title: "Incident Response Planning",
+        description: "Building and testing an incident response capability.",
+        icon: "alert-triangle",
+        lessons: [
+          {
+            id: "ir-plan",
+            title: "Building an Incident Response Plan",
+            duration: "12 min read",
+            content: `An **Incident Response Plan (IRP)** is the documented procedure an organisation follows when a security incident occurs. It is not optional — ISO 27001, SOC 2, PCI DSS, HIPAA, and virtually every compliance framework requires one.
+
+**NIST SP 800-61: The Four Phases of Incident Response:**
+
+**Phase 1: Preparation**
+Before an incident happens:
+- Establish an Incident Response Team (IRT) with defined roles: incident commander, technical lead, communications lead, legal counsel.
+- Document the IRP and ensure it is accessible (not locked behind the system that just went down).
+- Equip the team with tools: forensics software, communication channels (out-of-band), evidence collection procedures.
+- Conduct regular training and tabletop exercises.
+- Maintain an up-to-date asset inventory and network diagrams.
+
+**Phase 2: Detection and Analysis**
+Identifying that an incident has occurred:
+- **Detection sources**: SIEM alerts, IDS/IPS, endpoint detection, user reports, threat intelligence, vendor notifications.
+- **Triage**: Is this a real incident or a false positive? Assign severity level.
+- **Severity Classification**: Critical (business-threatening) → High (significant impact) → Medium (contained impact) → Low (minimal impact).
+- **Document everything**: timeline of events, indicators of compromise (IoCs), affected systems, initial scope assessment.
+
+**Phase 3: Containment, Eradication, and Recovery**
+- **Short-term containment**: Isolate affected systems to prevent spread (e.g. network segmentation, disabling compromised accounts).
+- **Evidence preservation**: Image affected systems before making changes (chain of custody matters for legal proceedings).
+- **Eradication**: Remove the threat — patch vulnerabilities, remove malware, reset credentials.
+- **Recovery**: Restore systems from clean backups, monitor for re-compromise, gradually return to normal operations.
+
+**Phase 4: Post-Incident Activity**
+- **Post-incident review** (within 72 hours): What happened? What worked? What didn't? What needs to change?
+- **Lessons learned** fed back into risk register, controls, and the IRP itself.
+- **Report to management and regulators** as required (breach notification timelines vary by regulation).
+- **Evidence retention**: Preserve incident records for the period required by policy and regulation.`,
+            keyTakeaways: [
+              "NIST 800-61 defines four phases: Preparation, Detection, Containment/Eradication/Recovery, Post-Incident.",
+              "The IRP must be accessible during an incident — not locked behind compromised systems.",
+              "Evidence preservation before containment is critical for legal and regulatory purposes.",
+              "Post-incident reviews must feed lessons back into the risk register and control set.",
+            ],
+          },
+          {
+            id: "tabletop-exercises",
+            title: "Tabletop Exercises and IR Testing",
+            duration: "10 min read",
+            content: `An untested incident response plan is a plan that will fail when it matters. Tabletop exercises are the most cost-effective way to validate your IRP without disrupting production.
+
+**What Is a Tabletop Exercise?**
+A structured discussion-based exercise where the incident response team walks through a realistic scenario step by step, discussing how they would respond at each decision point. No actual systems are affected.
+
+**Running an Effective Tabletop:**
+
+**1. Design the Scenario (1 week before)**
+Choose a realistic threat scenario relevant to your organisation:
+- Ransomware attack encrypting production databases.
+- Data breach: employee credentials compromised, customer PII exfiltrated.
+- Supply chain attack: a trusted vendor's update contains malware.
+- Insider threat: privileged admin exfiltrating intellectual property.
+- Cloud misconfiguration: S3 bucket exposed to the internet.
+
+**2. Set the Ground Rules**
+- Facilitator presents the scenario in stages (injects) over 2–3 hours.
+- Participants respond as they would in a real incident.
+- No blame, no wrong answers — the goal is to find gaps.
+- Record decisions, questions raised, and areas of confusion.
+
+**3. Inject Progression (Example — Ransomware)**
+- Inject 1: "SOC receives alert: unusual encryption activity on file server. What do you do?"
+- Inject 2: "It's ransomware. 40% of file shares encrypted. Backup team reports last clean backup was 48 hours ago. CEO is asking for a status update."
+- Inject 3: "Attackers contact you with a ransom demand. Media picks up the story. Customer starts asking questions."
+- Inject 4: "Recovery is in progress but a second wave hits through a lateral movement path not yet closed."
+
+**4. After-Action Report**
+Document:
+- Decisions made and their rationale.
+- Gaps identified (missing playbooks, unclear escalation paths, communication breakdowns).
+- Action items with owners and deadlines.
+- Schedule the next exercise (at least annually, quarterly is ideal).
+
+**Beyond Tabletops:**
+- **Functional exercises** — Hands-on technical exercises where teams perform actual containment and recovery steps in a lab environment.
+- **Full-scale exercises** — Organisation-wide simulations involving business leadership, legal, PR, and external partners.`,
+            keyTakeaways: [
+              "Tabletop exercises test the IRP without disrupting production systems.",
+              "Use realistic scenarios relevant to your organisation's threat landscape.",
+              "Inject-based progressions reveal gaps in escalation, communication, and decision-making.",
+              "Conduct tabletops at least annually; quarterly is the recommended cadence.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "breach-management",
+        title: "Breach Notification & Regulatory Response",
+        description: "Legal obligations, timelines, and stakeholder communication during a breach.",
+        icon: "file-text",
+        lessons: [
+          {
+            id: "breach-notification",
+            title: "Breach Notification Requirements",
+            duration: "11 min read",
+            content: `When a data breach occurs, the clock starts immediately on multiple regulatory notification obligations. Getting this wrong — missing a deadline, under-reporting scope, or failing to notify — can turn a manageable incident into a regulatory crisis.
+
+**Key Regulatory Notification Timelines:**
+
+**GDPR (EU/EEA):**
+- Supervisory authority: within **72 hours** of becoming aware.
+- Affected individuals: "without undue delay" if high risk to rights and freedoms.
+- Must document: nature of breach, categories of data, approximate number of records, likely consequences, measures taken.
+
+**HIPAA (US Healthcare):**
+- HHS and individuals: within **60 days** of discovery.
+- Breaches affecting 500+ in a state: media notification required.
+- Annual report to HHS for breaches affecting fewer than 500.
+
+**PCI DSS:**
+- Card brands and acquiring banks: **immediately** upon suspicion of compromise.
+- Forensic investigation (PFI) required by the card brands.
+
+**US State Laws:**
+- **California (CCPA/CPRA)**: "expeditiously" and "without unreasonable delay," not to exceed 45 days.
+- **New York (SHIELD Act)**: "in the most expedient time possible."
+- Most US states have their own breach notification laws with varying definitions and timelines.
+
+**NIS2 (EU Critical Infrastructure):**
+- **24-hour** early warning to CSIRT.
+- **72-hour** incident notification with initial assessment.
+- **1-month** final report.
+
+**Practical Breach Response Steps:**
+1. **Confirm the breach**: Distinguish between a security incident and a notifiable breach.
+2. **Assess scope**: What data was exposed? How many records? Who is affected?
+3. **Engage legal counsel**: They guide notification obligations and can establish legal privilege.
+4. **Prepare notification content**: Explain what happened, what data was affected, what you are doing about it, and what individuals should do (e.g. change passwords, monitor credit).
+5. **Execute notifications**: Supervisory authority, affected individuals, media (if required), business partners.
+6. **Document everything**: Maintain a breach register and retain records per regulatory requirements.`,
+            keyTakeaways: [
+              "GDPR: 72 hours to supervisory authority; HIPAA: 60 days; NIS2: 24-hour early warning.",
+              "Engage legal counsel immediately — they guide obligations and establish privilege.",
+              "Notification content must include: what happened, data affected, actions taken, what to do.",
+              "A breach register is a regulatory requirement and an audit expectation.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "bcp-drp",
+        title: "Business Continuity & Disaster Recovery",
+        description: "BCP, DRP, and ensuring organisational resilience.",
+        icon: "shield-check",
+        lessons: [
+          {
+            id: "bcp-overview",
+            title: "Business Continuity Planning (BCP)",
+            duration: "12 min read",
+            content: `**Business Continuity Planning (BCP)** ensures an organisation can continue operating during and after a disruption. While IT disaster recovery focuses on technology, BCP addresses the entire business: people, processes, facilities, and technology.
+
+**BCP vs DRP:**
+- **BCP (Business Continuity Plan)** — The overarching strategy for maintaining business operations during a disruption. Covers all business functions.
+- **DRP (Disaster Recovery Plan)** — A subset of BCP focused specifically on restoring IT systems and data after a disaster.
+
+**ISO 22301: The BCP Standard**
+ISO 22301 is the international standard for Business Continuity Management Systems (BCMS). Its structure mirrors ISO 27001 (Plan-Do-Check-Act) and is often implemented alongside it.
+
+**The BCP Development Process:**
+
+**1. Business Impact Analysis (BIA)** (covered in Module 2)
+- Identify critical business processes.
+- Determine RTO and RPO for each.
+- Document dependencies and single points of failure.
+
+**2. Risk Assessment**
+- Identify threats that could disrupt critical processes (natural disaster, cyberattack, pandemic, supplier failure, power outage).
+- Assess likelihood and impact.
+- Prioritise mitigation efforts.
+
+**3. Strategy Development**
+For each critical process, define a recovery strategy:
+- **People**: Cross-training, succession planning, remote work capability.
+- **Facilities**: Alternate work locations, hot sites, cloud-first architecture.
+- **Technology**: Redundant systems, failover, backup and restore, cloud DR.
+- **Suppliers**: Alternate suppliers identified, contractual recovery obligations.
+
+**4. Plan Documentation**
+The BCP document should include:
+- Activation criteria (when does the plan get invoked?).
+- Roles and responsibilities (who does what during a crisis?).
+- Communication plan (internal notifications, customer communications, media response).
+- Recovery procedures for each critical process.
+- Contact lists (key personnel, vendors, emergency services).
+
+**5. Testing and Exercise**
+- **Walkthrough/Tabletop** — Discussion-based review (annually at minimum).
+- **Functional Test** — Actually failover to backup systems and test recovery procedures.
+- **Full Interruption Test** — Simulate a complete outage (high-risk, high-value, done rarely).
+
+**6. Maintenance**
+Review and update the BCP after:
+- Any significant business change (new systems, restructuring, new locations).
+- After every test or real activation.
+- At least annually as part of management review.`,
+            keyTakeaways: [
+              "BCP covers the entire business; DRP is the IT-specific subset.",
+              "ISO 22301 is the international standard for Business Continuity Management.",
+              "Recovery strategies must address people, facilities, technology, and suppliers.",
+              "BCP must be tested (at least annually) and updated after every change or activation.",
+            ],
+          },
+          {
+            id: "drp-essentials",
+            title: "Disaster Recovery Planning Essentials",
+            duration: "10 min read",
+            content: `The **Disaster Recovery Plan (DRP)** is the technical playbook for restoring IT systems after a disaster. It translates the BIA's RTO and RPO targets into concrete recovery procedures.
+
+**DR Site Types:**
+- **Cold Site** — An empty facility with power and connectivity. Cheapest, but slowest to activate (days to weeks). Suitable for non-critical systems with long RTOs.
+- **Warm Site** — Partially equipped with hardware and connectivity; data must be restored from backups. Activation: hours to a day.
+- **Hot Site** — Fully equipped and running mirror copies of production systems. Near-instant failover. Most expensive. Required for critical systems with RTOs measured in minutes.
+- **Cloud DR** — AWS, Azure, or GCP regions used for failover. Pay-as-you-go model makes hot-site-level DR accessible to smaller organisations.
+
+**Backup Strategies:**
+- **3-2-1 Rule** — 3 copies of data, on 2 different media, with 1 copy offsite.
+- **Full Backup** — Complete copy of all data. Longest backup time, fastest restore.
+- **Incremental Backup** — Only data changed since the last backup. Fast backup, slower restore.
+- **Differential Backup** — All data changed since the last full backup. Balance of speed and restore simplicity.
+- **Immutable Backups** — Backups that cannot be modified or deleted (critical protection against ransomware).
+
+**Key DRP Components:**
+1. **System inventory** — Every system classified by criticality tier (Tier 1 = mission critical, Tier 2 = important, Tier 3 = deferrable).
+2. **Recovery procedures** — Step-by-step instructions for restoring each Tier 1 system, written so someone unfamiliar could follow them.
+3. **Data restoration** — Procedures for restoring from backups, including verification steps.
+4. **Network recovery** — DNS changes, firewall rules, VPN configurations for the DR environment.
+5. **Communication plan** — Who to notify when DR is activated, escalation paths, vendor contacts.
+6. **Testing schedule** — Quarterly backup restore tests, annual full DR failover test.
+
+**DR Testing Realities:**
+- Test backup restores monthly — an untested backup is not a backup.
+- Measure actual RTO during tests and compare to stated targets.
+- Document lessons learned from every test.
+- Involve application owners, not just the infrastructure team, in DR tests.`,
+            keyTakeaways: [
+              "DR sites range from Cold (cheapest, slowest) to Hot (expensive, instant failover).",
+              "The 3-2-1 backup rule: 3 copies, 2 media, 1 offsite.",
+              "Immutable backups are essential protection against ransomware.",
+              "An untested backup is not a backup — test restores monthly.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 // Helper to get a module by slug

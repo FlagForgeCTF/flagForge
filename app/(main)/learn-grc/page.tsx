@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { grcModules, countTotalLessons } from "@/lib/grc-data";
 import { GRCIcon } from "@/components/GRCIcon";
@@ -14,178 +14,223 @@ import {
   TrendingUp,
   Users,
   CheckCircle,
-  Star,
+  ArrowRight,
+  Zap,
+  FileCheck,
+  GraduationCap,
 } from "lucide-react";
 
 const difficultyColor: Record<string, string> = {
   Beginner:
-    "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-700/50",
+    "bg-green-500/10 text-green-400 border border-green-500/20",
   Intermediate:
-    "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-700/50",
+    "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20",
   Advanced:
-    "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-700/50",
+    "bg-red-500/10 text-red-400 border border-red-500/20",
 };
 
 export default function LearnGRCPage() {
   const totalLessons = countTotalLessons();
   const totalTopics = grcModules.reduce((t, m) => t + m.topics.length, 0);
+  const totalTime = grcModules.reduce((t, m) => t + parseInt(m.estimatedTime), 0);
 
   const whyGRC = [
     {
-      icon: <TrendingUp className="w-6 h-6" />,
+      icon: <TrendingUp className="w-5 h-5" />,
       title: "Fastest-Growing Cyber Discipline",
       body: "GRC roles are outpacing other cybersecurity functions — demand is up 40% year-on-year as regulators tighten requirements globally.",
     },
     {
-      icon: <Shield className="w-6 h-6" />,
+      icon: <Shield className="w-5 h-5" />,
       title: "No Deep Technical Skills Required",
       body: "GRC values analytical thinking, documentation, and communication. Technical and non-technical professionals both thrive.",
     },
     {
-      icon: <Award className="w-6 h-6" />,
+      icon: <Award className="w-5 h-5" />,
       title: "Clear Certification Pathway",
       body: "Security+, CISA, CRISC, CISSP — a well-defined ladder takes you from entry-level analyst to CISO.",
     },
     {
-      icon: <Users className="w-6 h-6" />,
+      icon: <Users className="w-5 h-5" />,
       title: "C-Suite Visibility",
       body: "GRC professionals speak directly to boards and executive teams, making it one of the highest-impact roles in any organisation.",
     },
   ];
 
+  const learningPath = [
+    { step: "01", title: "Foundations", desc: "Start with GRC Fundamentals — understand governance, risk, and compliance as an integrated discipline.", icon: <BookOpen className="w-5 h-5" /> },
+    { step: "02", title: "Frameworks", desc: "Learn ISO 27001, NIST CSF, SOC 2, PCI DSS, GDPR, and HIPAA — what each requires and how they overlap.", icon: <FileCheck className="w-5 h-5" /> },
+    { step: "03", title: "Practice", desc: "Apply your knowledge: risk registers, vendor assessments, audit preparation, incident response, and board reporting.", icon: <Zap className="w-5 h-5" /> },
+    { step: "04", title: "Career", desc: "Map your path from analyst to CISO. Understand which certifications matter and when to pursue them.", icon: <GraduationCap className="w-5 h-5" /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#f8f4f1] dark:bg-[#0b0b0b] transition-colors duration-300 relative overflow-hidden">
-      {/* Atmospheric blobs */}
-      <div className="pointer-events-none absolute -top-48 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(248,113,113,0.18),rgba(248,113,113,0))] blur-3xl" />
-      <div className="pointer-events-none absolute top-32 left-10 h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.15),rgba(251,146,60,0))] blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(244,63,94,0.14),rgba(244,63,94,0))] blur-3xl" />
+    <div className="min-h-screen">
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden border-b border-white/5">
+        <div className="absolute inset-0 bg-gradient-to-b from-red-950/20 via-transparent to-transparent" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-red-500/5 rounded-full blur-[120px]" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-
-        {/* ── Hero ── */}
-        <div className="relative overflow-hidden rounded-[2.75rem] border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-2xl shadow-[0_40px_90px_-35px_rgba(15,23,42,0.35)] p-8 md:p-12 mb-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(248,113,113,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_at_top_left,rgba(248,113,113,0.1),rgba(2,6,23,0))]" />
-          {/* Grid pattern */}
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(239,68,68,0.15) 1px, transparent 0)", backgroundSize: "20px 20px" }} />
-
-          <div className="relative">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 shadow-lg shadow-red-500/30">
-                <BookOpen className="w-7 h-7 text-white" />
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-700/40 text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-widest">
-                <Star className="w-3 h-3 fill-current" /> Free Access
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-3 mb-8">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold uppercase tracking-wider">
+                Free Access
               </span>
+              <span className="text-gray-500 text-sm">{totalLessons} lessons &middot; {Math.round(totalTime / 60)}+ hours</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-black tracking-tighter text-gray-900 dark:text-white mb-4 leading-tight">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.1]">
               Learn{" "}
-              <span className="bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">
-                GRC
-              </span>{" "}
-              the Right Way
+              <span className="text-red-500">GRC</span>{" "}
+              the right way.
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-400 font-medium max-w-2xl mb-8 leading-relaxed">
+            <p className="text-lg text-gray-400 max-w-2xl mb-10 leading-relaxed">
               Governance, Risk &amp; Compliance — from fundamentals to board-level reporting.
-              Structured modules, real-world context, and the FlagForge standard of depth.
+              Structured modules, real-world context, zero fluff.
             </p>
 
-            {/* Stats row */}
-            <div className="flex flex-wrap gap-6 mb-8">
-              {[
-                { icon: <Layers className="w-4 h-4" />, label: `${grcModules.length} Modules` },
-                { icon: <Target className="w-4 h-4" />, label: `${totalTopics} Topics` },
-                { icon: <BookOpen className="w-4 h-4" />, label: `${totalLessons} Lessons` },
-                { icon: <Clock className="w-4 h-4" />, label: "Self-paced" },
-                { icon: <CheckCircle className="w-4 h-4" />, label: "Always Free" },
-              ].map((s) => (
-                <div key={s.label} className="flex items-center gap-2 text-gray-600 dark:text-gray-400 font-semibold text-sm">
-                  <span className="text-red-500">{s.icon}</span>
-                  {s.label}
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center gap-4 mb-10">
+              <Link
+                href="#modules"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold transition-colors text-sm"
+              >
+                Browse modules <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/learn-grc/grc-fundamentals"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-semibold transition-colors text-sm"
+              >
+                Start from the beginning
+              </Link>
             </div>
 
-            <Link
-              href="#modules"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all duration-300 shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 hover:-translate-y-0.5 text-sm uppercase tracking-wider"
-            >
-              Browse Modules <ChevronRight className="w-4 h-4" />
-            </Link>
+            {/* Stats */}
+            <div className="flex flex-wrap gap-8">
+              {[
+                { value: grcModules.length, label: "Modules" },
+                { value: totalTopics, label: "Topics" },
+                { value: totalLessons, label: "Lessons" },
+              ].map((s) => (
+                <div key={s.label}>
+                  <div className="text-2xl font-bold text-white">{s.value}</div>
+                  <div className="text-sm text-gray-500">{s.label}</div>
+                </div>
+              ))}
+              <div>
+                <div className="text-2xl font-bold text-white">Free</div>
+                <div className="text-sm text-gray-500">forever</div>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* ── Why GRC? ── */}
-        <div className="mb-16">
-          <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
-            Why GRC?
-          </h2>
-          <p className="text-gray-500 dark:text-gray-400 mb-8">The case for building GRC skills in {new Date().getFullYear()}.</p>
+      {/* ── Why GRC? ── */}
+      <section className="border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              Why GRC?
+            </h2>
+            <p className="text-gray-400 max-w-xl">The case for building GRC skills in {new Date().getFullYear()}.</p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {whyGRC.map((item) => (
               <div
                 key={item.title}
-                className="bg-white/70 dark:bg-white/[0.04] border border-white/60 dark:border-white/10 rounded-2xl p-6 hover:-translate-y-1 transition-all duration-300 hover:shadow-xl"
+                className="group border border-white/[0.06] rounded-xl p-6 hover:border-white/10 transition-colors"
               >
-                <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-red-500/10 text-red-500 mb-4">
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-red-500/10 text-red-400 mb-4 group-hover:bg-red-500/15 transition-colors">
                   {item.icon}
                 </div>
-                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 mb-2">{item.title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{item.body}</p>
+                <h3 className="text-sm font-semibold text-white mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-500 leading-relaxed">{item.body}</p>
               </div>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* ── Modules ── */}
-        <div id="modules">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-1">
-                Learning Modules
-              </h2>
-              <p className="text-gray-500 dark:text-gray-400">Choose where to start — or work through them all.</p>
-            </div>
+      {/* ── Learning Path ── */}
+      <section className="border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              The learning path
+            </h2>
+            <p className="text-gray-400 max-w-xl">A structured progression from zero to practitioner.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {learningPath.map((item, i) => (
+              <div key={item.step} className="relative">
+                {i < learningPath.length - 1 && (
+                  <div className="hidden lg:block absolute top-8 left-full w-5 h-px bg-white/10 z-10" />
+                )}
+                <div className="border border-white/[0.06] rounded-xl p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-xs font-mono text-red-400/60">{item.step}</span>
+                    <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400">
+                      {item.icon}
+                    </div>
+                  </div>
+                  <h3 className="text-sm font-semibold text-white mb-2">{item.title}</h3>
+                  <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Modules ── */}
+      <section id="modules" className="border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              Learning modules
+            </h2>
+            <p className="text-gray-400 max-w-xl">Choose where to start — or work through them all.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {grcModules.map((mod, i) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {grcModules.map((mod) => {
               const lessonCount = mod.topics.reduce((t, topic) => t + topic.lessons.length, 0);
               return (
                 <Link
                   key={mod.id}
                   href={`/learn-grc/${mod.slug}`}
-                  className="group relative bg-white/70 dark:bg-white/[0.04] border border-white/60 dark:border-white/10 rounded-2xl overflow-hidden hover:-translate-y-1 transition-all duration-300 hover:shadow-xl hover:border-red-500/20 dark:hover:border-red-500/20 flex flex-col"
+                  className="group border border-white/[0.06] rounded-xl overflow-hidden hover:border-white/10 transition-all flex flex-col"
                 >
                   {/* Gradient header */}
-                  <div className={`bg-gradient-to-br ${mod.color} p-6 relative`}>
-                    <div className="absolute inset-0 bg-black/10" />
+                  <div className={`bg-gradient-to-br ${mod.color} p-5 relative`}>
+                    <div className="absolute inset-0 bg-black/20" />
                     <div className="relative flex items-start justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white flex-shrink-0">
-                        <GRCIcon name={mod.icon} className="w-6 h-6" />
+                      <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center text-white">
+                        <GRCIcon name={mod.icon} className="w-5 h-5" />
                       </div>
-                      <div className="flex flex-col items-end gap-2">
-                        <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/20 text-white backdrop-blur-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white">
                           {mod.badge}
                         </span>
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold ${difficultyColor[mod.difficulty]}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${difficultyColor[mod.difficulty]}`}>
                           {mod.difficulty}
                         </span>
                       </div>
                     </div>
-                    <h3 className="relative mt-4 text-xl font-black text-white tracking-tight leading-tight">
+                    <h3 className="relative mt-3 text-lg font-bold text-white leading-tight">
                       {mod.title}
                     </h3>
                   </div>
 
                   {/* Body */}
-                  <div className="p-6 flex flex-col flex-1">
-                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5 flex-1">
+                  <div className="p-5 flex flex-col flex-1">
+                    <p className="text-sm text-gray-400 leading-relaxed mb-4 flex-1">
                       {mod.description}
                     </p>
 
                     {/* Meta */}
-                    <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mb-5 font-semibold">
+                    <div className="flex items-center gap-4 text-xs text-gray-500 mb-4 font-medium">
                       <span className="flex items-center gap-1">
                         <Layers className="w-3.5 h-3.5" /> {mod.topics.length} Topics
                       </span>
@@ -198,25 +243,25 @@ export default function LearnGRCPage() {
                     </div>
 
                     {/* Topics preview */}
-                    <div className="space-y-1.5 mb-5">
+                    <div className="space-y-1.5 mb-4">
                       {mod.topics.slice(0, 3).map((topic) => (
-                        <div key={topic.id} className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                          <GRCIcon name={topic.icon} className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />
+                        <div key={topic.id} className="flex items-center gap-2 text-xs text-gray-500">
+                          <GRCIcon name={topic.icon} className="w-3.5 h-3.5 text-red-400/70 flex-shrink-0" />
                           <span className="truncate">{topic.title}</span>
                         </div>
                       ))}
                       {mod.topics.length > 3 && (
-                        <div className="text-xs text-gray-400 dark:text-gray-500 pl-5">
+                        <div className="text-xs text-gray-600 pl-5">
                           +{mod.topics.length - 3} more topics
                         </div>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5">
-                      <span className="text-xs font-bold text-red-500 uppercase tracking-widest">
+                    <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                      <span className="text-xs font-semibold text-red-400 uppercase tracking-wider">
                         Start Learning
                       </span>
-                      <ChevronRight className="w-4 h-4 text-red-400 group-hover:translate-x-1 transition-transform" />
+                      <ChevronRight className="w-4 h-4 text-red-400/50 group-hover:translate-x-1 group-hover:text-red-400 transition-all" />
                     </div>
                   </div>
                 </Link>
@@ -224,15 +269,125 @@ export default function LearnGRCPage() {
             })}
           </div>
         </div>
+      </section>
 
-        {/* ── Footer note ── */}
-        <div className="mt-16 text-center">
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-white/60 dark:border-white/10 text-sm text-gray-600 dark:text-gray-400">
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            All GRC content is free — no sign-in required to read lessons.
+      {/* ── Certifications Roadmap ── */}
+      <section className="border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              Certification roadmap
+            </h2>
+            <p className="text-gray-400 max-w-xl">Where each certification sits in a typical GRC career.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                level: "Foundation",
+                years: "0–2 years",
+                certs: [
+                  { name: "CompTIA Security+", note: "Entry-level, vendor-neutral" },
+                  { name: "ISO 27001 Foundation", note: "ISMS conceptual knowledge" },
+                  { name: "ISACA IT Risk Fundamentals", note: "Free online foundations" },
+                ],
+              },
+              {
+                level: "Practitioner",
+                years: "2–5 years",
+                certs: [
+                  { name: "CISA", note: "IT audit gold standard" },
+                  { name: "CRISC", note: "Enterprise risk & control" },
+                  { name: "ISO 27001 Lead Implementer", note: "ISMS implementation" },
+                ],
+              },
+              {
+                level: "Leadership",
+                years: "5+ years",
+                certs: [
+                  { name: "CISSP", note: "Senior security management" },
+                  { name: "CISM", note: "Information security management" },
+                  { name: "CGEIT", note: "IT governance" },
+                ],
+              },
+            ].map((tier) => (
+              <div key={tier.level} className="border border-white/[0.06] rounded-xl p-6">
+                <div className="flex items-baseline justify-between mb-5">
+                  <h3 className="text-sm font-semibold text-white">{tier.level}</h3>
+                  <span className="text-xs text-gray-500">{tier.years}</span>
+                </div>
+                <div className="space-y-3">
+                  {tier.certs.map((cert) => (
+                    <div key={cert.name} className="flex items-start gap-2.5">
+                      <div className="w-1.5 h-1.5 rounded-full bg-red-400/60 mt-1.5 flex-shrink-0" />
+                      <div>
+                        <div className="text-sm text-gray-300 font-medium">{cert.name}</div>
+                        <div className="text-xs text-gray-500">{cert.note}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* ── Frameworks Coverage ── */}
+      <section className="border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-3">
+              Frameworks covered
+            </h2>
+            <p className="text-gray-400 max-w-xl">Every major standard and regulation explained in plain English.</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {[
+              { name: "ISO 27001", category: "ISMS" },
+              { name: "NIST CSF", category: "Cybersecurity" },
+              { name: "NIST RMF", category: "Risk" },
+              { name: "SOC 2", category: "Assurance" },
+              { name: "PCI DSS", category: "Payment" },
+              { name: "GDPR", category: "Privacy" },
+              { name: "HIPAA", category: "Healthcare" },
+              { name: "FAIR", category: "Quantitative Risk" },
+              { name: "ISO 22301", category: "Business Continuity" },
+              { name: "ISO 31000", category: "Risk Management" },
+              { name: "NIS2", category: "EU Infrastructure" },
+              { name: "DORA", category: "Financial Services" },
+            ].map((fw) => (
+              <div key={fw.name} className="border border-white/[0.06] rounded-lg p-4 text-center hover:border-white/10 transition-colors">
+                <div className="text-sm font-semibold text-white mb-1">{fw.name}</div>
+                <div className="text-[11px] text-gray-500">{fw.category}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-green-500/20 bg-green-500/5 text-green-400 text-sm mb-6">
+              <CheckCircle className="w-4 h-4" />
+              All content is free — no sign-in required
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight mb-4">
+              Ready to start?
+            </h2>
+            <p className="text-gray-400 max-w-lg mx-auto mb-8">
+              Begin with the fundamentals and build your way up to practitioner-level GRC skills.
+            </p>
+            <Link
+              href="/learn-grc/grc-fundamentals"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold transition-colors text-sm"
+            >
+              Start with Module 1 <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
