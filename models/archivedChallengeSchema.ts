@@ -73,13 +73,11 @@ const archivedChallengeSchema = new Schema<IArchivedChallenge>(
 );
 
 // Validation: Either challengeLink or challengeFile must be provided
-archivedChallengeSchema.pre('save', function(next) {
+archivedChallengeSchema.pre('save', function() {
   if (this.challengeType === 'link' && !this.challengeLink) {
-    next(new Error('Challenge link is required when type is link'));
+    throw new Error('Challenge link is required when type is link');
   } else if (this.challengeType === 'file' && !this.challengeFile) {
-    next(new Error('Challenge file is required when type is file'));
-  } else {
-    next();
+    throw new Error('Challenge file is required when type is file');
   }
 });
 

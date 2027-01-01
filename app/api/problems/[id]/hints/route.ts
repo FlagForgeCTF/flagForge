@@ -253,7 +253,7 @@ export async function POST(
             },
           },
         ],
-        { new: true }
+        { new: true, updatePipeline: true }
       );
 
       if (updateResult) {

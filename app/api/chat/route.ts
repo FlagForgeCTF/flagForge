@@ -224,7 +224,7 @@ Respond in a helpful, encouraging tone.
             },
           },
         },
-      ]);
+      ], { updatePipeline: true });
 
       // Add warning to reply
       reply += warningMessage;

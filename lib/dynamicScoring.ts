@@ -46,6 +46,6 @@ export async function syncChallengeScores(question: { _id: unknown; points: numb
 
     await userSchema.updateOne({ _id: solve.userId }, [
       { $set: { totalScore: { $max: [0, { $add: [{ $ifNull: ["$totalScore", 0] }, target - current] }] } } },
-    ]);
+    ], { updatePipeline: true });
   }
 }
