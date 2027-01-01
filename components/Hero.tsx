@@ -57,6 +57,12 @@ const DECAY = [
 
 const LESSONS = [
   {
+    href: "/paths/labs/sql-injection",
+    title: "Break it yourself",
+    text: "The cat does whatever the line says. Write one that gets you in without a password, then fix the hole. No sign-in needed.",
+    meta: "Play the first lab",
+  },
+  {
     href: "/paths",
     title: "Learning paths",
     text: "Take a subject in order. Reverse Engineering 101 starts with a safe lab and ends with real malware.",

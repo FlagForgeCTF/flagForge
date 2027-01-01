@@ -44,6 +44,14 @@ const PathsPage = () => {
         </p>
       )}
       <ul className="border-b border-gray-700">
+        <li>
+          <CourseRow
+            href="/paths/labs"
+            title="Break it yourself"
+            text="Small hacks to play. Break a login, see why it broke, then fix it. Free to play without an account."
+            meta="Play in your browser"
+          />
+        </li>
         {paths.map((path) => (
           <li key={path._id}>
             <CourseRow
