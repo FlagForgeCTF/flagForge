@@ -41,6 +41,37 @@ function calculateChatHintPenalty(previousHints: number): number {
   return 0.5;
 }
 
+// Asks the model, trying twice; null when there is no usable answer
+async function askModel(systemPrompt: string, message: string): Promise<string | null> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        signal: AbortSignal.timeout(12_000),
+        headers: {
+          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-4o-mini",
+          max_tokens: 600,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: message },
+          ],
+        }),
+      });
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content;
+      if (res.ok && typeof reply === "string" && reply.trim()) return reply;
+      console.error("Chat model gave no answer:", res.status, data?.error ?? data?.choices?.[0]?.error ?? data?.choices?.[0]?.finish_reason);
+    } catch (error) {
+      console.error("Chat model request failed:", error);
+    }
+  }
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   try {
     let body: any;
@@ -121,12 +152,10 @@ export async function POST(req: NextRequest) {
     // Determine if this is a hint request
     const isRequestingHint = isHintRequest(message);
     let pointsToDeduct = 0;
-    let warningMessage = "";
 
     if (isRequestingHint) {
       // Calculate penalty
       pointsToDeduct = calculateChatHintPenalty(chatHint.hintRequests.length);
-      warningMessage = `\n\n⚠️ **Chat Hint Used**: ${pointsToDeduct} points have been deducted from your score. You've used ${chatHint.hintRequests.length + 1} chat hint(s) for this challenge.`;
     }
 
     // Only give the assistant hints the user has already unlocked (and paid
@@ -170,34 +199,21 @@ IMPORTANT GUIDELINES:
 - Encourage learning and problem-solving skills
 - If asked directly for the flag, refuse politely and encourage independent solving
 - Be concise but helpful
+- Write plain text. No Markdown, because the chat shows it as typed
 - Ask clarifying questions when the user's request is vague
 - If this is their ${chatHint.hintRequests.length + 1}th chat hint request, provide slightly more detailed guidance
 
 Respond in a helpful, encouraging tone.
 `;
 
-    const llmResponse = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: message },
-          ],
-        }),
-      },
-    );
-
-    const data = await llmResponse.json();
-    let reply =
-      data?.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't generate a hint.";
+    let reply = await askModel(systemPrompt, message);
+    // No answer, no charge
+    if (!reply) {
+      return NextResponse.json(
+        { reply: "I can't reach my brain right now, so there's no hint. You weren't charged. Try again in a minute." },
+        { status: 503 },
+      );
+    }
 
     // Strip any flag-like patterns the LLM may have leaked
     reply = reply.replace(/(?:FLAG|flag)\{[^}]*\}(?:Forge|forge)?/g, "[REDACTED]");
@@ -225,9 +241,6 @@ Respond in a helpful, encouraging tone.
           },
         },
       ], { updatePipeline: true });
-
-      // Add warning to reply
-      reply += warningMessage;
     }
 
     return NextResponse.json({
