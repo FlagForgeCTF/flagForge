@@ -59,6 +59,9 @@ export default function AdminOverview() {
               <Link href={`${ADMIN}/paths`} className="btn-quiet">
                 Write a course
               </Link>
+              <Link href={`${ADMIN}/labs`} className="btn-quiet">
+                Write a lab
+              </Link>
             </div>
           </div>
         </div>

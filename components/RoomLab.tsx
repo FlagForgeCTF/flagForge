@@ -1,11 +1,13 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Paw from "@/components/Paw";
 import labs from "@/lib/labs";
 import { readProgress, saveProgress } from "@/lib/labs/progress";
 import { createStage, type Stage } from "@/lib/labs/stage";
-import type { View } from "@/lib/labs/types";
+import type { RoomLab as Lab, View } from "@/lib/labs/types";
+import { useLabs } from "@/lib/labs/useLabs";
+import { toLab, type WrittenLab } from "@/lib/labs/written";
 
 const STOPS: { view: View; name: string }[] = [
   { view: "you", name: "You send" },
@@ -14,12 +16,13 @@ const STOPS: { view: View; name: string }[] = [
   { view: "answer", name: "Answer" },
 ];
 /** Text with `code` in it. */
-const Words = ({ children }: { children: string }) => <>{children.split("`").map((part, i) => (i % 2 ? <code key={i} className="break-words text-amber-400">{part}</code> : part))}</>;
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const Words = ({ children }: { children: string }) => <>{children.split("`").map((part, i) => (i % 2 ? <code key={i} className="break-words text-amber-400">{part}</code> : part))}</>;
+export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A lab in the 3D room: the lesson on the left, and what really happens with your text on the right. Nothing leaves this page. */
-const RoomLab = ({ id }: { id: string }) => {
-  const lab = labs.find((l) => l.id === id)!, asIs = lab.fixes[0].id, next = labs[labs.indexOf(lab) + 1];
+const RoomLab = ({ id, saved }: { id: string; saved?: { written: WrittenLab; challenge?: Lab["challenge"] } | null }) => {
+  const lab = useMemo(() => (saved ? toLab(id, saved.written, saved.challenge) : labs.find((l) => l.id === id)!), [id, saved]);
+  const all = useLabs(), here = all.findIndex((l) => l.id === id), next = here < 0 ? undefined : all[here + 1], asIs = lab.fixes[0].id;
   const [at, setAt] = useState(0);
   const [fields, setFields] = useState(lab.steps[0].fields);
   const [fix, setFix] = useState(lab.steps[0].fix ?? asIs);
@@ -252,8 +255,8 @@ const RoomLab = ({ id }: { id: string }) => {
         </h2>
 
         {!solved &&
-          [step.text].flat().map((line) => (
-            <p key={line} className="mt-3 text-lg leading-relaxed text-gray-200">
+          [step.text].flat().map((line, i) => (
+            <p key={i} className="mt-3 text-lg leading-relaxed text-gray-200">
               <Words>{line}</Words>
             </p>
           ))}
@@ -271,7 +274,7 @@ const RoomLab = ({ id }: { id: string }) => {
           <div className="mt-5 space-y-2.5">
             {step.options.map((o, i) => (
               <button
-                key={o.text}
+                key={i}
                 type="button"
                 onClick={() => answer(i)}
                 disabled={understood}
@@ -366,8 +369,8 @@ const RoomLab = ({ id }: { id: string }) => {
         <div ref={verdict} className="mt-4 scroll-mb-6 scroll-mt-[calc(44svh+6rem)] lg:scroll-mt-6" aria-live="polite">
           {mission && !solved && hints > 0 && (
             <ul className="space-y-1.5 border-l-4 border-gray-600 pl-4 text-gray-200">
-              {mission.hints.slice(0, hints).map((h) => (
-                <li key={h}>{h}</li>
+              {mission.hints.slice(0, hints).map((h, i) => (
+                <li key={i}>{h}</li>
               ))}
             </ul>
           )}
@@ -380,16 +383,22 @@ const RoomLab = ({ id }: { id: string }) => {
           )}
           {solved && last && (
             <>
-              <h3 className="mt-5 text-xl font-extrabold">What to remember</h3>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed text-gray-200 marker:text-amber-400">
-                {lab.takeaways.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+              {lab.takeaways.length > 0 && (
+                <>
+                  <h3 className="mt-5 text-xl font-extrabold">What to remember</h3>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed text-gray-200 marker:text-amber-400">
+                    {lab.takeaways.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link href={lab.challenge.href} className="btn-primary">
-                  Now a real one: {lab.challenge.title}
-                </Link>
+                {lab.challenge && (
+                  <Link href={lab.challenge.href} className="btn-primary">
+                    Now a real one: {lab.challenge.title}
+                  </Link>
+                )}
                 {next && (
                   <Link href={`/paths/labs/${next.id}`} className="btn-quiet">
                     Next lab: {next.title}

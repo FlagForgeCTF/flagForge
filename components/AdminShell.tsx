@@ -12,6 +12,7 @@ const MENU = [
     { name: "Challenges", href: `${ADMIN}/manage-challenges` },
     { name: "New challenge", href: `${ADMIN}/uploads` },
     { name: "Courses", href: `${ADMIN}/paths` },
+    { name: "Labs", href: `${ADMIN}/labs` },
     { name: "Add a resource", href: "/resources/upload" },
   ],
   [

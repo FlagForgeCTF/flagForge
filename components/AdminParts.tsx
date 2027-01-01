@@ -87,6 +87,27 @@ export const send = async (url: string, method = "GET", body?: unknown): Promise
   }
 };
 
+/** Asks before the page is left while something isn't saved. */
+export const useUnsaved = (unsaved: boolean) => {
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    // Links inside the site and "Sign out" don't trigger beforeunload
+    const ask = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.("a[href], [data-leave]");
+      if (!link || link.getAttribute("target") === "_blank" || e.ctrlKey || e.metaKey || confirm("Leave without saving? Your changes will be lost.")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", ask, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", ask, true);
+    };
+  }, [unsaved]);
+};
+
 /** A list from the admin API: null while loading. */
 export const useList = <T,>(url: string, key: string) => {
   const [list, setList] = useState<T[] | null>(null);

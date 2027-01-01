@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminHead, DELETE } from "@/components/AdminParts";
+import { AdminHead, DELETE, useUnsaved } from "@/components/AdminParts";
 import LessonText from "@/components/LessonText";
 import React, { useDeferredValue, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -92,23 +92,7 @@ export default function ManageCourses() {
     if (status === "unauthenticated" && !unsaved) router.push("/authentication");
   }, [status, unsaved, router]);
 
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    // Links inside the site and "Sign out" don't trigger beforeunload
-    const ask = (e: MouseEvent) => {
-      const link = (e.target as Element).closest?.("a[href], [data-leave]");
-      if (!link || link.getAttribute("target") === "_blank" || e.ctrlKey || e.metaKey || confirm("Leave without saving? Your changes will be lost.")) return;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", ask, true);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", ask, true);
-    };
-  }, [unsaved]);
+  useUnsaved(unsaved);
 
   const openForm = (next: typeof EMPTY_FORM, slug: string | null) => {
     setForm(next);

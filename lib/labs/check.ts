@@ -3,10 +3,13 @@ import assert from "node:assert";
 import labs from "./index";
 import idor from "./idor";
 import sql from "./sql-injection";
+import { copyOf, newLab, playAnswer, problemsOf, readLab, tabsOf, toLab, type WrittenLab } from "./written";
 
 // Every lab, also the one you just added
 assert.equal(new Set(labs.map((l) => l.id)).size, labs.length, "two labs have the same id");
-for (const lab of labs) {
+// The labs from the admin form go through the same test: a copy of each one has to play like the original
+const copies = labs.map((lab) => toLab(`${lab.id}-copy`, readLab(JSON.parse(JSON.stringify(copyOf(lab)))).lab!));
+for (const lab of [...labs, ...copies]) {
   const at = (text: string) => `${lab.id}: ${text}`, asIs = lab.fixes[0].id, fixes = lab.fixes.map((f) => f.id);
   assert.match(lab.id, /^[a-z0-9-]+$/, at("the id is part of the address: small letters, numbers and -"));
   assert.equal(lab.records.length, 4, at("the cabinet has four drawers"));
@@ -83,5 +86,45 @@ for (let n = 0; n < 20000; n++) {
     if (r.error) assert.ok(r.blocks.some((b) => b.broken), `nothing shakes for ${JSON.stringify([name, password, r.error])}`);
   }
 }
+
+// Labs from the admin form
+for (const lab of labs) {
+  const copy = copyOf(lab), change = (edit: (l: WrittenLab) => void) => {
+    const next: WrittenLab = JSON.parse(JSON.stringify(copy));
+    edit(next);
+    return next;
+  };
+  const end = copy.steps.length - 1, first = copy.steps.findIndex((s) => s.kind === "do"), ask = copy.steps.findIndex((s) => s.kind === "ask"), story = copy.steps.findIndex((s) => s.source.href);
+  assert.deepEqual(problemsOf(copy), [], `${lab.id}: its copy can't be published`);
+  assert.deepEqual(readLab({ ...copy, published: true, createdBy: "x" }).lab, copy, `${lab.id}: saving changes it`);
+  const stops = (field: string, edit: (l: WrittenLab) => void) => assert.ok(problemsOf(change(edit)).some((p) => p.field === field), `${lab.id}: ${field} isn't noticed`);
+  stops("lab-title", (l) => (l.title = " "));
+  stops("person-1-secret", (l) => (l.people[1].secret = ""));
+  stops("person-3-name", (l) => (l.people[3].name = l.people[0].name.toUpperCase()));
+  stops("step-chapter", (l) => (l.steps[0].chapter = ""));
+  stops("answer-0", (l) => l.steps[first].answer.fill("nobody"));
+  stops("answer-0", (l) => l.steps[end].answer.fill("7"));
+  stops("option-1-why", (l) => (l.steps[ask].options[1].why = ""));
+  stops("step-href", (l) => (l.steps[story].source.href = "javascript:alert(1)"));
+  stops("hint-0", (l) => l.steps[end].hints.fill(""));
+  stops("step-goal", (l) => l.steps.push({ ...l.steps[end], title: "Again" }));
+  stops("step-goal", (l) => (l.steps[end].goal = "error"));
+  stops("step-title", (l) => l.steps.pop());
+  const last = toLab("x", copy).steps[end];
+  assert.ok(last.kind === "do" && !last.done(lab.run(lab.fields.map(() => "7"), last.fixAnswer!), lab.fields.map(() => "7"), last.fixAnswer!), `${lab.id}: harmless text counts as an attack`);
+  for (const [what, edit] of Object.entries<(l: any) => void>({
+    "an unknown attack": (l) => (l.type = "toString"), "a long title": (l) => (l.title = "x".repeat(81)), "three records": (l) => l.people.pop(), "no steps": (l) => (l.steps = []), "a text that isn't one": (l) => (l.steps[0].text = { $gt: "" }),
+    "a missing step": (l) => (l.steps[0] = null), "a wrong record": (l) => (l.steps[0].who = 4), "no such answer": (l) => (l.steps[0].right = 2.5), "another lab's code": (l) => (l.steps[0].fix = "nope"), "too many boxes": (l) => l.steps[0].fields.push("x"), "a bad challenge": (l) => (l.challenge = "../admin"),
+  })) assert.ok(readLab(change(edit)).error, `${lab.id}: ${what} gets saved`);
+}
+for (const nothing of [null, undefined, "", 7, [], {}]) assert.ok(readLab(nothing).error);
+for (const type of ["sql", "idor"] as const) assert.ok(readLab(newLab(type)).lab && problemsOf(newLab(type)).length, type);
+assert.equal(new Set(tabsOf(["a", "a", "a (3)", "", " "].map((title) => ({ title })))).size, 5);
+// The example from the mockup: one missing note sign is caught
+const door = newLab("sql");
+Object.assign(door.steps[1], { answer: ["boss'", "x"] });
+assert.match(playAnswer(door, door.steps[1]).text, /causes an error/);
+Object.assign(door.steps[1], { answer: ["boss' --", "x"] });
+assert.ok(playAnswer(door, door.steps[1]).ok);
 
 console.log("ok");

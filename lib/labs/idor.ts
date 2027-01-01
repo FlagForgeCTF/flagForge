@@ -1,7 +1,7 @@
-import type { Block, Result, RoomLab } from "./types";
+import type { Block, Result, RoomLab, Rules } from "./types";
 
 const ME = "alice";
-const PAGES = [
+export const PAGES = [
   { owner: "admin", secret: "door code 4471" },
   { owner: ME, secret: "buys red pens" },
   { owner: "bibek", secret: "owes Rs 200" },
@@ -17,50 +17,61 @@ const plain = (text: string) => {
   }
 };
 
-function run([typed]: string[], fix: string): Result {
+interface Page {
+  owner: string;
+  secret: string;
+}
+
+function run(pages: Page[], [typed]: string[], fix: string): Result {
+  const me = pages[1].owner;
   const asked = typed.trim(), number = fix === "disguise" ? plain(asked) : asked, checks = fix === "owner";
-  const id = /^\d{1,9}$/.test(number) ? Number(number) : 0, page = PAGES[id - 1];
-  const open = !!page && (!checks || page.owner === ME), attack = open && page.owner !== ME;
+  const id = /^\d{1,9}$/.test(number) ? Number(number) : 0, page = pages[id - 1];
+  const open = !!page && (!checks || page.owner === me), attack = open && page.owner !== me;
   const broken = !/^\d{1,9}$/.test(number);
 
   const blocks: Block[] = [{ text: "SELECT * FROM accounts", ink: "site" }, { text: "WHERE id =", ink: "site" }];
   blocks.push({ text: number || asked || "(empty)", ink: attack || broken ? "code" : "data", ...(broken && { broken }) });
   if (fix === "disguise" && !broken) blocks.push({ text: "turned back from", ink: "site", row: true }, { text: asked, ink: "data" });
-  blocks.push(checks ? { text: `AND owner = '${ME}'`, ink: "site", row: true } : { text: `signed in as ${ME}`, ink: "gone", row: true });
+  blocks.push(checks ? { text: `AND owner = '${me}'`, ink: "site", row: true } : { text: `signed in as ${me}`, ink: "gone", row: true });
 
   const site = broken ? "The website expects a number here."
     : checks ? "The website adds who is asking. That part comes from your login, so you can't type it."
       : fix === "disguise" ? "The website turns your text back into a number. It still doesn't use who you are."
-        : attack ? `The website knows you are ${ME}, but it never uses that. Any number will do.`
+        : attack ? `The website knows you are ${me}, but it never uses that. Any number will do.`
           : "The website looks for the number you sent. It knows who you are, but leaves that out.";
   if (broken) return { blocks, rows: [], error: "not a number", user: "", attack: false, story: { site, cat: "I can't read this: that isn't a page number.", answer: "The page shows an error." } };
 
   return {
     blocks, error: "", attack, user: open ? page.owner : "",
-    rows: PAGES.map((_, i) => {
+    rows: pages.map((_, i) => {
       const fits = i + 1 === id;
-      return { hit: fits && open, why: `id = ${id}: ${fits ? "yes" : "no"}${checks && fits ? `, owner = ${ME}: ${open ? "yes" : "no"}` : ""}` };
+      return { hit: fits && open, why: `id = ${id}: ${fits ? "yes" : "no"}${checks && fits ? `, owner = ${me}: ${open ? "yes" : "no"}` : ""}` };
     }),
     story: {
       site,
-      cat: !page ? `There is no page ${id}.` : !open ? `Page ${id} isn't ${ME}'s. It stays shut.` : attack ? `Page ${id}? Nobody told me to check who asks. Here you go.` : `Page ${id}. Here you go.`,
+      cat: !page ? `There is no page ${id}.` : !open ? `Page ${id} isn't ${me}'s. It stays shut.` : attack ? `Page ${id}? Nobody told me to check who asks. Here you go.` : `Page ${id}. Here you go.`,
       answer: !open ? "Not found. The website shows you nothing." : attack ? `You are reading ${page.owner}'s page. It isn't yours.` : "Your own page.",
     },
   };
 }
 
+/** How a site with this hole behaves, for any four pages. The visitor is logged in as the owner of page 2. */
+export const idorRules = (pages: Page[]): Rules => ({
+  records: pages.map(({ owner, secret }, i) => [`${i + 1} ${owner}`, secret]),
+  fields: ["Page"],
+  fixes: [
+    { id: "login", code: "if (!user) return login()", verdict: "Still open. It checks that somebody is logged in, not whose page they ask for." },
+    { id: "disguise", code: "id = atob(id) // Mg== is 2", verdict: "The plain number is refused now, but MQ== still opens page 1. Hiding a number is not a lock." },
+    { id: "owner", code: 'query("… WHERE id = ? AND owner = ?", [id, user.name])', verdict: "Closed." },
+  ],
+  run: (fields, fix) => run(pages, fields, fix),
+});
+
 const lab: RoomLab = {
   id: "idor",
   title: "Someone else's page",
   about: "Change one number in an address and read what belongs to another person. Hackers call this hole IDOR.",
-  records: PAGES.map(({ owner, secret }, i) => [`${i + 1} ${owner}`, secret]),
-  fields: ["Page"],
-  fixes: [
-    { id: "login", code: "if (!user) return login()", verdict: "Still open. It checks that somebody is logged in, not whose page they ask for." },
-    { id: "disguise", code: "id = atob(id) // Mg== is 2", verdict: "The plain number is refused now, but MQ== still opens the admin's page. Hiding a number is not a lock." },
-    { id: "owner", code: 'query("… WHERE id = ? AND owner = ?", [id, user.name])', verdict: "Closed." },
-  ],
-  run,
+  ...idorRules(PAGES),
   steps: [
     {
       kind: "read", tab: "Numbers", chapter: "Whose page is it?", title: "Every record has a number", view: "room",

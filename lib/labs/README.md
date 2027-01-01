@@ -2,7 +2,15 @@
 
 Playable lessons at `/paths/labs`. They all share one 3D room: you at a laptop, a website, and the cat that guards four records. A lab is one file with its words and its rules. The room, the page, the list and the phone version come for free.
 
-## Add a lab
+## Add a lab in the admin pages
+
+Admin > Labs > New lab. Pick the attack, write the steps, watch them in the preview, publish. No code and no deploy. A lab is published only when every step's own answer really solves it; the server checks that again. Built-in labs can't be edited there, only copied.
+
+`written.ts` holds all of this: what is saved, the checks, and how a saved lab becomes a playable one. A new kind of attack needs its rules in code first: write them like `idorRules` in `idor.ts` and add them to `HOLES` in `written.ts`.
+
+## Add a lab in code
+
+Needed only for something the form can't do.
 
 1. Copy `idor.ts` (the shortest one), give it a new `id` and change it.
 2. Add it to `index.ts`. It now has a page at `/paths/labs/<id>` and a line in the list.
@@ -34,4 +42,4 @@ Anything where your text ends up inside a command, or opens a record it shouldn'
 
 ## Files
 
-`index.ts` the list, `types.ts` the parts of a lab, `check.ts` the check, `stage.ts` the 3D room, `sql.ts` the small SQL reader, `progress.ts` how far someone got, `components/RoomLab.tsx` the page, `components/LabList.tsx` the list.
+`index.ts` the list, `types.ts` the parts of a lab, `check.ts` the check, `stage.ts` the 3D room, `sql.ts` the small SQL reader, `progress.ts` how far someone got, `written.ts` labs from the admin form, `save.ts` what the server does before saving one, `useLabs.ts` both kinds in one list, `components/RoomLab.tsx` the page, `components/LabList.tsx` the list, `components/LabForm.tsx` and `components/LabPreview.tsx` the admin form.

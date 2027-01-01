@@ -88,20 +88,24 @@ export interface Mission extends StepParts {
 
 export type Step = Read | Ask | Mission;
 
-export interface RoomLab {
-  id: string;
-  title: string;
-  /** For the list of labs and for search engines */
-  about: string;
+/** How one kind of hole behaves: the only code a lab needs */
+export interface Rules {
   /** What the cat guards: four of them, the cabinet has four drawers */
   records: [name: string, secret: string][];
   fields: string[];
   /** The first one is the code as it stands, with the hole in it. The last step lets you choose */
   fixes: Fix[];
+  /** What really happens with the typed text */
+  run: (fields: string[], fix: string) => Result;
+}
+
+export interface RoomLab extends Rules {
+  id: string;
+  title: string;
+  /** For the list of labs and for search engines */
+  about: string;
   /** The lesson, in order. The last one is a `do` with a `fixAnswer` */
   steps: Step[];
-  /** What really happens with the typed text. The only code a lab needs */
-  run: (fields: string[], fix: string) => Result;
   takeaways: string[];
-  challenge: { title: string; href: string };
+  challenge?: { title: string; href: string };
 }

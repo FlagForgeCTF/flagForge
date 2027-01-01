@@ -1,7 +1,7 @@
-import type { Block, Result, RoomLab } from "./types";
+import type { Block, Result, RoomLab, Rules } from "./types";
 import { query, SqlError, tokenize, type Row } from "./sql";
 
-const PEOPLE: Row[] = [
+export const PEOPLE: Row[] = [
   { name: "admin", password: "T7!qz-88", secret: "door code 4471" },
   { name: "alice", password: "catnip", secret: "buys red pens" },
   { name: "bibek", password: "momo4life", secret: "owes Rs 200" },
@@ -39,10 +39,10 @@ function blocksOf(line: string, yours: boolean[], brokenAt: number): Block[] {
   return blocks;
 }
 
-function run([name, password]: string[], fix: string): Result {
+function run(people: Row[], [name, password]: string[], fix: string): Result {
   const finish = (blocks: Block[], line: string, params: string[], attack: boolean, site: string): Result => {
     try {
-      const rows = query(line, PEOPLE, params), hits = PEOPLE.filter((_, i) => rows[i].hit), user = hits[0]?.name ?? "";
+      const rows = query(line, people, params), hits = people.filter((_, i) => rows[i].hit), user = hits[0]?.name ?? "";
       const cat = !hits.length ? "No record passes the check." : hits.length === 1 ? `Only ${user} passes the check.` : `${hits.length} records pass the check.`;
       const answer = !user ? "Login refused. Wrong name or password." : hits.length > 1 ? `Logged in as ${user}, the first of ${hits.length} records.` : `Logged in as ${user}.`;
       return { blocks, rows, error: "", user, attack, story: { site, cat, answer } };
@@ -76,7 +76,7 @@ function run([name, password]: string[], fix: string): Result {
 
   let brokenAt = -1;
   try {
-    query(line, PEOPLE);
+    query(line, people);
   } catch (error) {
     if (!(error instanceof SqlError)) throw error;
     // Point at the last piece when the line just stops
@@ -90,20 +90,25 @@ function run([name, password]: string[], fix: string): Result {
         : "The website glues your text into its own command.");
 }
 
-const GUESS = "guess";
-
-const lab: RoomLab = {
-  id: "sql-injection",
-  title: "SQL injection",
-  about: "Log in without a password by typing instructions where the website expects a name. Then close the hole.",
-  records: PEOPLE.map((p) => [p.name, p.secret]),
+/** How a login with this hole behaves, for any four accounts. */
+export const sqlRules = (people: Row[]): Rules => ({
+  records: people.map((p) => [p.name, p.secret]),
   fields: ["Name", "Password"],
   fixes: [
     { id: "glue", code: `query("… WHERE name = '" + name + "' AND …")`, verdict: "Still open. The website keeps gluing your text into the command." },
     { id: "strip", code: `name = name.replaceAll("'", "")`, verdict: "It stopped this attack. But nobody called O'Brien can log in now, and a number field needs no quote marks to break. Keep text and command apart instead." },
     { id: "safe", code: `query("… WHERE name = ? AND password = ?", [name, password])`, verdict: "Closed." },
   ],
-  run,
+  run: (fields, fix) => run(people, fields, fix),
+});
+
+const GUESS = "guess";
+
+const lab: RoomLab = {
+  id: "sql-injection",
+  title: "SQL injection",
+  about: "Log in without a password by typing instructions where the website expects a name. Then close the hole.",
+  ...sqlRules(PEOPLE),
   steps: [
     {
       kind: "read", tab: "Who is who", chapter: "How a login works", title: "Three things behind every login", view: "room",
