@@ -18,16 +18,23 @@ for (const lab of labs) {
     if (r.error) assert.ok(r.blocks.some((b) => b.broken), at(`nothing shakes for ${typed}`));
     return r;
   };
-  lab.missions.forEach((m, i) => {
-    const name = at(`mission ${i + 1}`), start = m.fix ?? asIs, fix = m.fixAnswer ?? start;
-    assert.ok(fixes.includes(start) && fixes.includes(fix), `${name}: no such fix`);
-    assert.ok(m.fields.length === lab.fields.length && m.answer.length === lab.fields.length, `${name}: one text for each field`);
-    assert.ok(m.hints.length, `${name}: no hint`);
-    assert.ok(m.done(sane(m.answer, fix), m.answer, fix), `${name}: its own answer doesn't solve it`);
-    if (i) assert.ok(!m.done(sane(m.fields, start), m.fields, start), `${name}: solved before you start`);
+  assert.equal(new Set(lab.steps.map((s) => s.tab)).size, lab.steps.length, at("two steps have the same tab, progress is saved under it"));
+  assert.ok(lab.steps[0].chapter, at("the first step starts a chapter"));
+  lab.steps.forEach((s, i) => {
+    const name = at(`step ${i + 1} (${s.tab})`), start = s.fix ?? asIs;
+    assert.ok(fixes.includes(start), `${name}: no such fix`);
+    assert.equal(s.fields.length, lab.fields.length, `${name}: one text for each field`);
+    const first = sane(s.fields, start);
+    if (s.kind === "ask") assert.ok(s.options.length > 1 && s.options.filter((o) => o.right).length === 1 && s.options.every((o) => o.why), `${name}: one right answer, and a why for each`);
+    if (s.kind !== "do") return;
+    const fix = s.fixAnswer ?? start;
+    assert.ok(fixes.includes(fix) && s.answer.length === lab.fields.length, `${name}: the answer doesn't fit the form`);
+    assert.ok(s.hints.length, `${name}: no hint`);
+    assert.ok(s.done(sane(s.answer, fix), s.answer, fix), `${name}: its own answer doesn't solve it`);
+    if (s.answer.join() !== s.fields.join() || s.fixAnswer) assert.ok(!s.done(first, s.fields, start), `${name}: solved before you start`);
   });
-  const last = lab.missions[lab.missions.length - 1];
-  assert.ok(last.fixAnswer, at("the last mission needs a fixAnswer"));
+  const last = lab.steps[lab.steps.length - 1];
+  assert.ok(last.kind === "do" && last.fixAnswer, at("the last step is a \"do\" with a fixAnswer"));
   for (const fix of fixes) if (fix !== last.fixAnswer) assert.ok(!last.done(lab.run(last.answer, fix), last.answer, fix), at(`"${fix}" also closes the hole`));
   for (const odd of ["", " ", "0", "-1", "99999999999", "'", "a'b", "<b>", "é", "\u{1F408}", "%", "Mg==", "MQ=="]) for (const fix of fixes) {
     const r = sane(lab.fields.map(() => odd), fix);

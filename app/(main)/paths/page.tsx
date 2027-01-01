@@ -48,7 +48,7 @@ const PathsPage = () => {
           <CourseRow
             href="/paths/labs"
             title="Break it yourself"
-            text="Small hacks to play. Break a login, see why it broke, then fix it. Free to play without an account."
+            text="Web hacking from zero, in a 3D room. Learn how a login works, break it, see why it broke, then fix it. No account needed."
             meta="Play in your browser"
           />
         </li>

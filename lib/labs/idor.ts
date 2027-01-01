@@ -61,18 +61,44 @@ const lab: RoomLab = {
     { id: "owner", code: 'query("… WHERE id = ? AND owner = ?", [id, user.name])', verdict: "Closed." },
   ],
   run,
-  missions: [
+  steps: [
     {
-      tab: "Your page", title: "Open your own page",
-      text: "You are logged in as alice, and your page is number 2. Real sites put this number in the address, like /account/2. Send it and follow it.",
+      kind: "read", tab: "Numbers", chapter: "Whose page is it?", title: "Every record has a number", view: "room",
+      text: [
+        "A website keeps your orders, messages and bills as records, and gives each one a number. To show you one, it needs that number back.",
+        "Look at the address bar of almost any site and you will find one: `/account/2`, `/invoice?id=8841`.",
+      ],
+      fields: ["2"],
+    },
+    {
+      kind: "read", tab: "Two questions", title: "Logged in is not the same as allowed", view: "site",
+      text: [
+        "A safe website asks two questions. Who are you? And: may you see this? The login answers only the first.",
+        "Look at the grey block. The website knows you are alice. But it is crossed out, because the command never uses it.",
+      ],
+      fields: ["2"],
+    },
+    {
+      kind: "do", tab: "Your page", title: "Open your own page",
+      text: "You are logged in as alice, and your page is number 2. Send it and follow it to the cat.",
       fields: ["2"], answer: ["2"],
       hints: ["Leave the 2 and press Send."],
       learned: "The cat opened the record with number 2, and it happens to be yours. Look at the grey block: the website knew you were alice, but never told the cat.",
       done: (r) => r.user === ME,
     },
     {
-      tab: "Change it", title: "Read someone else's page",
-      text: "The website shows you a link to your page only. But the number sits in the address, and you can change an address. Ask for another page.",
+      kind: "ask", tab: "Guess", chapter: "Change the number", title: "What if you ask for page 4?", view: "room",
+      text: "You are still alice. Page 4 belongs to maya. The website shows you no link to it, but you ask for it anyway. What happens?",
+      fields: ["4"],
+      options: [
+        { text: "The website logs you out", why: "Why would it? For the website this is a normal request from somebody who is logged in." },
+        { text: "The cat refuses, because you aren't maya", why: "It would, if somebody told it who is asking. Look at the command again at stop 2." },
+        { text: "The cat opens maya's page", right: true, why: "Right. The command only says: number 4. Nobody mentioned you, so the cat can't object." },
+      ],
+    },
+    {
+      kind: "do", tab: "Change it", title: "Read someone else's page",
+      text: "Now you. Ask for any page that isn't yours.",
       fields: ["2"], answer: ["3"],
       hints: ["There are four records.", "Type 3 in place of 2."],
       learned: "You didn't break anything. You asked a normal question about somebody else's record, and nobody checked if it was yours. This hole is called IDOR: insecure direct object reference.",
@@ -80,7 +106,7 @@ const lab: RoomLab = {
       miss: (r) => (r.user === ME ? "That is your own page. Ask for a number that isn't yours." : r.error ? "" : "There are only four pages."),
     },
     {
-      tab: "The admin", title: "Find the admin",
+      kind: "do", tab: "The admin", title: "Find the admin",
       text: "Numbers that count up are easy to guess. Most sites give them out in order, from the first account made. Who made the first account?",
       fields: ["3"], answer: ["1"],
       hints: ["The people who build a site sign up first.", "Ask for the lowest number."],
@@ -89,17 +115,52 @@ const lab: RoomLab = {
       miss: (r) => (r.attack ? `That is ${r.user}'s page. The admin was here before them.` : ""),
     },
     {
-      tab: "Disguise", title: "See through the disguise",
-      text: "The developer hid the numbers. Your page 2 is now called Mg==. That is base64: another way to write the same text. Open bibek's page, number 3.",
+      kind: "read", tab: "First American", title: "It happened: First American, 2019", view: "answer",
+      text: [
+        "First American, a large American insurer of house sales, put its documents online with a number in each link. Change the number and you saw somebody else's. You didn't even have to log in.",
+        "About 885 million files were open this way, some with bank account and social security numbers. No tools, no code: just counting.",
+      ],
+      source: { name: "Krebs on Security", href: "https://krebsonsecurity.com/2019/05/first-american-financial-corp-leaked-hundreds-of-millions-of-title-insurance-records/" },
+      fields: ["1"],
+    },
+    {
+      kind: "read", tab: "base64", chapter: "Hiding is not a lock", title: "A number in disguise", view: "site",
+      text: [
+        "Some developers hide the number instead of checking it. Here page 2 is called `Mg==`. It looks secret, but it is base64: the same text written with other letters.",
+        "There is no key. Anyone can turn it back, and every browser can do it: `atob(\"Mg==\")` gives 2, and `btoa(\"2\")` gives Mg==.",
+      ],
+      fields: ["Mg=="], fix: "disguise",
+    },
+    {
+      kind: "do", tab: "Disguise", title: "See through the disguise",
+      text: "Open bibek's page, number 3. This website only takes the disguised form, so you have to write it that way.",
       fields: ["Mg=="], fix: "disguise", answer: ["Mw=="],
-      hints: ["Two equals signs at the end often mean base64. Anyone can write it and read it.", 'Press F12, open the console and type btoa("3").', "3 is written Mw=="],
+      hints: ["You need the base64 form of 3.", 'Press F12, open the console and type btoa("3").', "3 is written Mw=="],
       learned: "Base64 has no key and no secret, so it hides nothing. Long random numbers are harder to guess, but they leak through links and emails. The missing check is still missing.",
       done: (r, _, fix) => r.user === "bibek" && fix === "disguise",
       miss: (r) => (r.error ? "The website can't turn that back into a number. Write the 3 in base64." : r.attack ? `It works, but that is ${r.user}'s page. You want number 3.` : ""),
     },
     {
-      tab: "Fix it", title: "Close the hole",
-      text: "You are the developer now. Pick the code that stops the attack for good, then ask for the admin's page again to test it.",
+      kind: "ask", tab: "Whose name", chapter: "Close the hole", title: "Where should the owner's name come from?", view: "room",
+      text: "You are the developer now. The command should also check the owner. Where do you get the name of the person who asks?",
+      fields: ["1"], fix: "owner",
+      options: [
+        { text: "From the address, next to the number", why: "Then an attacker changes both. Anything in the address can be edited." },
+        { text: "From a hidden field in the page", why: "Hidden only means you don't see it. Press F12 and you can change it like any other field." },
+        { text: "From the login the server keeps", right: true, why: "Right. It is the one thing the visitor can't type. Watch what the cat does with the admin's page now." },
+      ],
+    },
+    {
+      kind: "read", tab: "Both", title: "The right number and the right owner", view: "cat",
+      text: [
+        "Now the command asks for two things: number 2, and owner alice. Your own page still opens, so nothing breaks for honest people.",
+        "Every page, every download and every button that changes something needs this check. One forgotten place is enough.",
+      ],
+      fields: ["2"], fix: "owner",
+    },
+    {
+      kind: "do", tab: "Fix it", title: "Close the hole",
+      text: "Pick the code that stops the attack for good, then ask for the admin's page again to test it.",
       fields: ["1"], answer: ["1"], fixAnswer: "owner",
       hints: ["Which one looks at whose page it is?", "The owner has to come from the login, not from the address."],
       learned: "Now the cat needs two things to be true: the right number and the right owner. You control the number, but the owner comes from your login. Your own page 2 still opens.",

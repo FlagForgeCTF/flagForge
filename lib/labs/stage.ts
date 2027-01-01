@@ -1,9 +1,8 @@
 // The 3D room. The world is drawn small, then shown as solid shapes with characters printed on them, like the cat on the home page.
 // No library: a few hundred boxes, balls and cones.
-import type { Ink, Result } from "./types";
+import type { Ink, Result, View } from "./types";
 
 type V3 = [number, number, number];
-export type View = "room" | "you" | "site" | "cat" | "answer";
 
 const RAMP = " .:-=+*#%@", HEX = "0123456789abcdef";
 const AMBER: V3 = [1, 0.7, 0.02], RED: V3 = [1, 0.3, 0.24], STEEL: V3 = [0.42, 0.55, 0.68], CREAM: V3 = [0.965, 0.935, 0.88], DARK: V3 = [0.2, 0.26, 0.32], NIGHT: V3 = [0.05, 0.06, 0.08];

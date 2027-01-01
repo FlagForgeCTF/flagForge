@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import CourseRow from "@/components/CourseRow";
+import LabList from "@/components/LabList";
 import Masthead from "@/components/Masthead";
-import labs from "@/lib/labs";
 
 export const metadata: Metadata = {
   title: "Labs",
-  description: "Small hacks to play in your browser: break a website, see why it broke, then fix it.",
+  description: "Learn web hacking step by step in your browser: see how a website works, break it yourself, then fix it.",
   alternates: { canonical: "/paths/labs" },
 };
 
@@ -15,21 +14,10 @@ export default function LabsPage() {
       <Masthead cat>
         <h1 className="title">Break it yourself</h1>
         <p className="mt-4 max-w-xl text-lg font-medium">
-          Small hacks to play. Break a website, see why it broke, then fix it. Nothing here is real, so nothing gets hurt.
+          Learn web hacking from zero, one step at a time. See how a website works, break it with your own hands, then fix it. Start with the first lab.
         </p>
       </Masthead>
-      <ul className="mb-16 mt-8 border-b border-gray-700 lg:mb-20">
-        {labs.map((lab) => (
-          <li key={lab.id}>
-            <CourseRow
-              href={`/paths/labs/${lab.id}`}
-              title={lab.title}
-              text={lab.about}
-              meta={`${lab.missions.length} missions, then a real challenge: ${lab.challenge.title}`}
-            />
-          </li>
-        ))}
-      </ul>
+      <LabList />
     </>
   );
 }
