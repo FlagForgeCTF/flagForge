@@ -18,7 +18,7 @@ export async function GET(_: NextRequest, { params }: Params) {
     await connect();
     const { slug } = await params;
     const path = await PathModel.findOne({ slug: { $eq: slug } }).lean<any>();
-    if (!path) return NextResponse.json({ success: false, message: "Path not found" }, { status: 404 });
+    if (!path) return NextResponse.json({ success: false, message: "Course not found" }, { status: 404 });
 
     const [questions, solveCounts, solved] = await Promise.all([
       QuestionModel.find({ _id: { $in: path.challenges } }).select("title category points").lean<any[]>(),
@@ -85,11 +85,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
       { $set: { ...parsed.data, slug: slugify(parsed.data!.title) } },
       { new: true, runValidators: true }
     );
-    if (!path) return NextResponse.json({ success: false, message: "Path not found" }, { status: 404 });
+    if (!path) return NextResponse.json({ success: false, message: "Course not found" }, { status: 404 });
     return NextResponse.json({ success: true, path });
   } catch (error: any) {
     if (error?.code === 11000) {
-      return NextResponse.json({ success: false, message: "A path with this title already exists" }, { status: 409 });
+      return NextResponse.json({ success: false, message: "Another course already has this title, or one very close to it" }, { status: 409 });
     }
     console.error("Error updating path:", error);
     return NextResponse.json({ success: false, message: "Failed to update path" }, { status: 500 });
@@ -105,7 +105,7 @@ export async function DELETE(_: NextRequest, { params }: Params) {
     await connect();
     const { slug } = await params;
     const result = await PathModel.deleteOne({ slug: { $eq: slug } });
-    if (result.deletedCount === 0) return NextResponse.json({ success: false, message: "Path not found" }, { status: 404 });
+    if (result.deletedCount === 0) return NextResponse.json({ success: false, message: "Course not found" }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting path:", error);

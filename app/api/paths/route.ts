@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, path }, { status: 201 });
   } catch (error: any) {
     if (error?.code === 11000) {
-      return NextResponse.json({ success: false, message: "A path with this title already exists" }, { status: 409 });
+      return NextResponse.json({ success: false, message: "Another course already has this title, or one very close to it" }, { status: 409 });
     }
     console.error("Error creating path:", error);
     return NextResponse.json({ success: false, message: "Failed to create path" }, { status: 500 });

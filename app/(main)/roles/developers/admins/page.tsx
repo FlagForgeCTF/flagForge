@@ -1,232 +1,112 @@
-'use client';
+"use client";
 
-import Masthead from "@/components/Masthead";
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import Link from 'next/link';
-import Loading from '@/components/loading';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import CatBox from "@/components/CatBox";
+import { send, useList } from "@/components/AdminParts";
+import { CATEGORIES } from "@/lib/categories";
 
-// Type definitions for dashboard stats
+const ADMIN = "/roles/developers/admins";
+
 interface DashboardStats {
   totalChallenges: number;
   activeChallenges: number;
-  totalBadgeTemplates: number;
-  activeBadgeTemplates: number;
   totalUsers: number;
   recentActivity: number;
   newUsersThisWeek: number;
-  topCategories: Array<{ _id: string; count: number }>;
   totalArchivedChallenges: number;
-  lastUpdated: string;
 }
 
-const ADMIN_PAGES = [
-  { title: "Upload a challenge", description: "Add a challenge with hints, a time limit and a file or link.", href: "/roles/developers/admins/uploads" },
-  { title: "Manage challenges", description: "Edit or delete published challenges.", href: "/roles/developers/admins/manage-challenges" },
-  { title: "Learning paths", description: "Group challenges into an ordered track.", href: "/roles/developers/admins/paths" },
-  { title: "Event results", description: "Publish standings and winners from a CTF.", href: "/roles/developers/admins/event-scoreboards" },
-  { title: "Assign badges", description: "Give a special badge to a player.", href: "/roles/developers/admins/badges" },
-  { title: "Badge templates", description: "Create and edit the badges you can assign.", href: "/roles/developers/admins/badge-templates" },
-  { title: "Event archive", description: "Keep challenges from past CTFs available.", href: "/roles/developers/admins/archives" },
-  { title: "Add a resource", description: "Share a tool, writeup or article.", href: "/resources/upload" },
-];
+export default function AdminOverview() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [error, setError] = useState("");
+  const { list: challenges } = useList<{ category: string }>("/api/admin/problems?limit=1000", "data");
 
-const AdminDashboard: React.FC = () => {
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [adminCheckLoading, setAdminCheckLoading] = useState<boolean>(true);
-  const [statsFailed, setStatsFailed] = useState(false);
-  const [stats, setStats] = useState<DashboardStats>({
-    totalChallenges: 0,
-    activeChallenges: 0,
-    totalBadgeTemplates: 0,
-    activeBadgeTemplates: 0,
-    totalUsers: 0,
-    recentActivity: 0,
-    newUsersThisWeek: 0,
-    topCategories: [],
-    totalArchivedChallenges: 0,
-    lastUpdated: ''
-  });
-
-  const { data: session, status } = useSession();
-  const router = useRouter();
-
-  // Authentication and admin check
-  useEffect(() => {
-    const checkAuthAndAdmin = async () => {
-      if (status === 'loading') return;
-      
-      if (!session?.user) {
-        router.push('/roles/developers/admins/auth');
-        return;
-      }
-
-      try {
-        setAdminCheckLoading(true);
-        console.log('Checking admin status for dashboard:', session.user.email);
-        
-        const response = await fetch('/api/auth/check-admin', {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          cache: 'no-cache'
-        });
-        
-        const data = await response.json();
-        console.log('Admin check response in dashboard:', response.status, data);
-        
-        if (response.ok && data.isAdmin) {
-          console.log('Admin access verified for dashboard');
-          setIsAuthenticated(true);
-        } else {
-          console.log('Admin access denied for dashboard:', data.message);
-          router.push('/roles/developers/admins/auth');
-          return;
-        }
-      } catch (error) {
-        console.error('Error checking admin status in dashboard:', error);
-        router.push('/roles/developers/admins/auth');
-        return;
-      } finally {
-        setAdminCheckLoading(false);
-        setLoading(false);
-      }
-    };
-
-    checkAuthAndAdmin();
-  }, [session, status, router]);
-
-  // Fetch dashboard stats
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchDashboardStats();
-    }
-  }, [isAuthenticated]);
-
-  const fetchDashboardStats = async () => {
-    try {
-      console.log('Fetching dashboard stats...');
-      const response = await fetch('/api/admin/dashboard-stats', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        cache: 'no-cache'
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch stats: ${response.status}`);
-      }
-
-      const data = await response.json();
-      console.log('Dashboard stats received:', data);
-
-      if (data.success && data.stats) {
-        setStats(data.stats);
-        setStatsFailed(false);
-      } else {
-        console.error('Invalid stats response:', data);
-        setStatsFailed(true);
-      }
-    } catch (error) {
-      console.error('Error fetching dashboard stats:', error);
-      setStatsFailed(true);
-    }
+  const fetchStats = async () => {
+    const answer = await send("/api/admin/dashboard-stats");
+    setError(answer.error ?? "");
+    if (answer.data) setStats(answer.data.stats);
   };
 
-  const handleLogout = async (): Promise<void> => {
-    const { signOut } = await import('next-auth/react');
-    await signOut({ redirect: false });
-    router.push('/roles/developers/admins/auth');
-  };
+  useEffect(() => {
+    fetchStats();
+  }, []);
 
-  // Show loading while checking session or admin status
-  if (status === 'loading' || loading || adminCheckLoading) {
-    return <Loading />;
-  }
+  const figures = stats && [
+    { name: "Players", value: stats.totalUsers, note: `${stats.newUsersThisWeek} new this week` },
+    { name: "Open challenges", value: stats.activeChallenges, note: `${stats.totalChallenges - stats.activeChallenges} closed` },
+    { name: "Solves", value: stats.recentActivity, note: "in the last 24 hours" },
+    { name: "Past challenges", value: stats.totalArchivedChallenges, note: "from earlier events" },
+  ];
 
-  // If not authenticated, don't render anything (redirect will happen)
-  if (!isAuthenticated || !session?.user) {
-    return null;
-  }
+  // Every known category, so the empty ones show too
+  const counts = new Map(CATEGORIES.map((name) => [name, 0]));
+  challenges?.forEach((c) => counts.set(c.category, (counts.get(c.category) ?? 0) + 1));
+  const categories = [...counts].sort((a, b) => b[1] - a[1]);
+  const most = Math.max(1, categories[0][1]);
 
   return (
     <>
-    <Masthead>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-extrabold">Admin</h1>
-          {stats.lastUpdated && (
-            <p className="mt-2 text-gray-600 dark:text-gray-300">Numbers from {new Date(stats.lastUpdated).toLocaleString()}</p>
-          )}
+      <CatBox className="cat-peek border-b-[3px] border-amber-400 max-lg:[&>canvas]:hidden" mood="happy">
+        <div className="flex pb-7 pt-6 lg:min-h-72 lg:items-end lg:pt-10">
+          <div className="cat-words relative min-w-0 lg:max-w-[58%]">
+            <h1 className="title">The cat obeys you.</h1>
+            <p className="mt-3 text-lg text-gray-300">You&apos;re an admin. What you change here is live right away.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={`${ADMIN}/uploads`} className="btn-primary">
+                New challenge
+              </Link>
+              <Link href={`${ADMIN}/paths`} className="btn-quiet">
+                Write a course
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={fetchDashboardStats} className="btn-quiet">
-            Refresh numbers
-          </button>
-          <button onClick={handleLogout} className="btn-quiet">
-            Sign out
+      </CatBox>
+
+      {error && (
+        <div role="alert" className="mt-8">
+          <p className="font-semibold text-red-400">{error}</p>
+          <button type="button" onClick={fetchStats} className="btn-quiet mt-3">
+            Load the numbers again
           </button>
         </div>
-      </div>
-    </Masthead>
-    <div className="wrap py-12 lg:py-16">
-      {statsFailed && (
-        <p role="alert" className="mt-6 rounded-md bg-red-100 p-4 text-red-950 dark:bg-red-950 dark:text-red-50">
-          The numbers didn&apos;t load, so the ones below may be out of date or zero. Try refreshing them.
-        </p>
       )}
 
-      <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
-        {[
-          ["Active challenges", `${stats.activeChallenges} of ${stats.totalChallenges}`],
-          ["Archived challenges", stats.totalArchivedChallenges],
-          ["Active badge templates", `${stats.activeBadgeTemplates} of ${stats.totalBadgeTemplates}`],
-          ["Players", stats.totalUsers],
-          ["New players this week", stats.newUsersThisWeek],
-          ["Solves in the last 24 hours", stats.recentActivity],
-        ].map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-gray-600 dark:text-gray-300">{label}</dt>
-            <dd className="text-2xl font-bold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-12 grid gap-12 lg:grid-cols-[2fr_1fr]">
-        <ul className="grid content-start gap-3 sm:grid-cols-2">
-          {ADMIN_PAGES.map((page) => (
-            <li key={page.href}>
-              <Link href={page.href} className="panel block h-full p-5">
-                <h2 className="text-lg font-semibold">{page.title}</h2>
-                <p className="mt-1 text-gray-600 dark:text-gray-300">{page.description}</p>
-              </Link>
-            </li>
+      {figures && (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 xl:grid-cols-4">
+          {figures.map(({ name, value, note }) => (
+            <div key={name} className="flex flex-col">
+              <dt className="order-2 mt-2 font-bold">{name}</dt>
+              <dd className="text-[clamp(2.75rem,5vw,4.5rem)] font-extrabold leading-none tracking-[-0.05em]">{value.toLocaleString()}</dd>
+              <dd className="order-3 text-gray-300">{note}</dd>
+            </div>
           ))}
-        </ul>
-        {stats.topCategories.length > 0 && (
-          <section>
-            <h2 className="text-xl font-bold">Largest categories</h2>
-            <ul className="mt-3 space-y-2">
-              {stats.topCategories.slice(0, 3).map((category) => (
-                <li key={category._id} className="flex justify-between gap-4">
-                  <span>{category._id}</span>
-                  <span className="tabular-nums">{category.count} challenges</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <Link href="/problems" className="link justify-self-start py-2">
-          See the public challenge list
-        </Link>
-      </div>
-    </div>
+        </dl>
+      )}
+
+      {challenges && (
+        <section className="mt-4">
+          <h2 className="text-2xl font-extrabold">Challenges in each category</h2>
+          <p className="mt-1 text-gray-300">The short ones need your next idea.</p>
+          <ul className="mt-4">
+            {categories.map(([name, count]) => (
+              <li key={name}>
+                <Link
+                  href={`${ADMIN}/manage-challenges?category=${encodeURIComponent(name)}`}
+                  className="group grid min-h-11 grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-4 rounded hover:text-amber-400 sm:grid-cols-[13rem_minmax(0,1fr)]"
+                >
+                  <span className="font-semibold">{name}</span>
+                  <span className="flex items-center gap-3">
+                    <span aria-hidden="true" className="h-4 rounded-r bg-amber-400 group-hover:bg-white" style={{ width: `${(count / most) * 88}%` }} />
+                    <span className={`shrink-0 font-bold tabular-nums ${count ? "" : "text-red-400"}`}>{count || "None yet"}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
-};
-
-export default AdminDashboard;
+}

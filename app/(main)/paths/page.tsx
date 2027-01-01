@@ -50,9 +50,11 @@ const PathsPage = () => {
               href={`/paths/${path.slug}`}
               title={path.title}
               text={path.description}
-              meta={`${path.difficulty}, ${
-                path.sectionCount > 0 && path.total === 0 ? `${path.sectionCount} sections to read` : `${path.completed} of ${path.total} challenges solved`
-              }`}
+              meta={[
+                path.difficulty,
+                ...(path.sectionCount > 0 ? [`${path.sectionCount} lesson${path.sectionCount === 1 ? "" : "s"} to read`] : []),
+                ...(path.total > 0 || !path.sectionCount ? [`${path.completed} of ${path.total} challenge${path.total === 1 ? "" : "s"} solved`] : []),
+              ].join(", ")}
             />
           </li>
         ))}

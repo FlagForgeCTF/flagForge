@@ -1,251 +1,136 @@
 "use client";
 
-import Masthead from "@/components/Masthead";
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { Edit2, Trash2, X, Plus, AlertCircle, RefreshCw } from "lucide-react";
-import Loading from "@/components/loading";
+import React, { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { AdminHead, DELETE, Field, Grep, ListState, SaveButtons, send, useList, useNotice } from "@/components/AdminParts";
+import { CATEGORIES } from "@/lib/categories";
 
-// Categories array
-const CATEGORIES = [
-  'All', 'Web Exploitation', 'Cryptography', 'Reverse Engineering',
-  'Forensics', 'General Skills', 'Binary Exploitation', 'Privilege Escalation',
-  'IOT', 'OSINT', 'Miscellaneous', 'Steganography'
-];
+interface Challenge {
+  _id: string;
+  title: string;
+  category: string;
+  points: number;
+  flag: string;
+  description: string;
+}
 
 export default function ManageChallenges() {
-  const [challenges, setChallenges] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [editingChallenge, setEditingChallenge] = useState<any>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const router = useRouter();
-  const { data: session, status } = useSession();
+  const { list, error, reload } = useList<Challenge>("/api/admin/problems?limit=1000", "data");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState(useSearchParams()?.get("category") ?? "");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, say] = useNotice();
 
-  const fetchChallenges = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/admin/problems?limit=100");
-      const data = await res.json();
-      if (data.success) {
-        setChallenges(data.data);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+  const query = search.trim().toLowerCase();
+  const visible = (list ?? []).filter((c) => (!category || c.category === category) && (!query || `${c.title} ${c.flag} ${c.description}`.toLowerCase().includes(query)));
+  // Older challenges can carry a category that is no longer offered
+  const categories = [...new Set([...CATEGORIES, ...(list ?? []).map((c) => c.category)])];
+
+  const handleDelete = async ({ _id, title }: Challenge) => {
+    if (!confirm(`Delete "${title}"? Players can't open or solve it any more. This can't be undone.`)) return;
+    const answer = await send(`/api/problems/${_id}`, "DELETE");
+    if (answer.error) return say(`"${title}" was not deleted. ${answer.error}`, true);
+    say(`Deleted "${title}".`);
+    reload();
   };
 
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/roles/developers/admins/auth");
-    } else if (status === "authenticated") {
-      fetchChallenges();
-    }
-  }, [status, router]);
-
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this challenge?")) return;
-    try {
-      const res = await fetch(`/api/problems/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setChallenges((prev) => prev.filter((c) => c._id !== id));
-      } else {
-        alert("Failed to delete challenge");
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      const res = await fetch(`/api/problems/${editingChallenge._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingChallenge),
-      });
-      if (res.ok) {
-        setEditingChallenge(null);
-        fetchChallenges();
-      } else {
-        alert("Failed to update challenge");
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsSubmitting(false);
-    }
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    setSaving(true);
+    const answer = await send(`/api/problems/${id}`, "PUT", { ...fields, points: Number(fields.points) });
+    setSaving(false);
+    if (answer.error) return say(`Not saved. ${answer.error}`, true);
+    say(`Saved "${fields.title}".`);
+    setEditing(null);
+    reload();
   };
-
-  if (loading) return <Loading />;
 
   return (
-    <div>
-      <Masthead>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-extrabold">Manage Challenges</h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Edit or delete existing CTF challenges.</p>
-          </div>
-          <button
-            onClick={() => router.push("/roles/developers/admins")}
-            className="btn-quiet"
-          >
-            Back to Dashboard
-          </button>
-        </div>
-      </Masthead>
-      <div className="wrap py-10">
-        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                  <th className="p-4 font-semibold text-slate-700 dark:text-slate-300">Title</th>
-                  <th className="p-4 font-semibold text-slate-700 dark:text-slate-300">Category</th>
-                  <th className="p-4 font-semibold text-slate-700 dark:text-slate-300">Points</th>
-                  <th className="p-4 font-semibold text-slate-700 dark:text-slate-300">Flag</th>
-                  <th className="p-4 font-semibold text-slate-700 dark:text-slate-300 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {challenges.map((c) => (
-                  <tr key={c._id} className="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="p-4 text-slate-900 dark:text-slate-100">{c.title}</td>
-                    <td className="p-4 text-slate-600 dark:text-slate-400">
-                      <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
-                        {c.category}
-                      </span>
-                    </td>
-                    <td className="p-4 text-slate-600 dark:text-slate-400">{c.points}</td>
-                    <td className="p-4 text-slate-600 dark:text-slate-400 font-mono text-sm max-w-[200px] truncate">
-                      {c.flag}
-                    </td>
-                    <td className="p-4 text-right space-x-2">
-                      <button
-                        onClick={() => setEditingChallenge(c)}
-                        className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg dark:text-gray-400 dark:hover:bg-red-900/30 transition"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(c._id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-900/30 transition"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {challenges.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="p-8 text-center text-slate-500 dark:text-slate-400">
-                      No challenges found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+    <>
+      <AdminHead title={list ? `${list.length} challenges` : "Challenges"} text="Newest first. Changes show on the site right away.">
+        <Link href="/roles/developers/admins/uploads" className="btn-primary">
+          New challenge
+        </Link>
+      </AdminHead>
+
+      <div className="flex flex-wrap items-end gap-4 py-6">
+        <Grep label="title, flag or text" value={search} onChange={setSearch} />
+        <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className="field sm:w-60">
+          <option value="">All categories</option>
+          {categories.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
       </div>
 
-      {/* Edit Modal */}
-      {editingChallenge && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Edit Challenge</h2>
-              <button
-                onClick={() => setEditingChallenge(null)}
-                className="p-2 text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <form onSubmit={handleEditSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Title</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingChallenge.title}
-                    onChange={(e) => setEditingChallenge({...editingChallenge, title: e.target.value})}
-                    className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-gray-500 dark:text-white outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Flag</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingChallenge.flag}
-                    onChange={(e) => setEditingChallenge({...editingChallenge, flag: e.target.value})}
-                    className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-gray-500 dark:text-white outline-none font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    required
-                    value={editingChallenge.category}
-                    onChange={(e) => setEditingChallenge({...editingChallenge, category: e.target.value})}
-                    className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-gray-500 dark:text-white outline-none"
-                  >
-                    {CATEGORIES.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Points</label>
-                  <input
-                    type="number"
-                    required
-                    value={editingChallenge.points}
-                    onChange={(e) => setEditingChallenge({...editingChallenge, points: parseInt(e.target.value)})}
-                    className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-gray-500 dark:text-white outline-none"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={editingChallenge.description}
-                  onChange={(e) => setEditingChallenge({...editingChallenge, description: e.target.value})}
-                  className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-gray-500 dark:text-white outline-none resize-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setEditingChallenge(null)}
-                  className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-amber-400 text-gray-950 rounded-lg hover:bg-amber-300 transition disabled:opacity-50"
-                >
-                  {isSubmitting ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
+      <ListState list={list} error={error} reload={reload} empty="No challenges yet. Add the first one." />
+      {list && list.length > 0 && visible.length === 0 && (
+        <div className="py-6">
+          <p className="text-lg font-semibold">No challenge matches that.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setCategory("");
+            }}
+            className="btn-quiet mt-4"
+          >
+            Show all challenges
+          </button>
         </div>
       )}
-    </div>
+
+      <ul className="border-b border-gray-700 empty:hidden">
+        {visible.map((c) =>
+          editing === c._id ? (
+            <li key={c._id} className="border-t border-gray-700 bg-gray-900 p-4 sm:p-6">
+              <form onSubmit={(e) => handleSave(e, c._id)} aria-label={`Edit ${c.title}`} className="grid gap-5 sm:grid-cols-2">
+                <Field label="Title">
+                  <input name="title" required autoFocus defaultValue={c.title} className="field" />
+                </Field>
+                <Field label="Flag">
+                  <input name="flag" required defaultValue={c.flag} spellCheck={false} className="field font-mono" />
+                </Field>
+                <Field label="Category">
+                  <select name="category" defaultValue={c.category} className="field">
+                    {categories.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Points">
+                  <input name="points" type="number" required min={1} defaultValue={c.points} className="field tabular-nums" />
+                </Field>
+                <Field label="Description" className="sm:col-span-2">
+                  <textarea name="description" required rows={6} defaultValue={c.description} className="field py-2.5" />
+                </Field>
+                <SaveButtons saving={saving} label="Save challenge" onCancel={() => setEditing(null)} />
+              </form>
+            </li>
+          ) : (
+            <li key={c._id} className="grid items-center gap-x-6 gap-y-1 border-t border-gray-700 py-3 first:border-t-0 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_6rem_minmax(0,1.3fr)_auto]">
+              <h2 className="text-lg font-bold leading-snug tracking-normal">{c.title}</h2>
+              <p className="text-gray-300">{c.category}</p>
+              <p className="tabular-nums text-gray-300 xl:text-right">{c.points} points</p>
+              <p title={c.flag} className="truncate font-mono text-gray-300">
+                {c.flag}
+              </p>
+              <div className="-ml-3 flex xl:ml-0">
+                <button type="button" onClick={() => setEditing(c._id)} aria-label={`Edit ${c.title}`} className="btn px-3 hover:bg-gray-800">
+                  Edit
+                </button>
+                <button type="button" onClick={() => handleDelete(c)} aria-label={`Delete ${c.title}`} className={DELETE}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          )
+        )}
+      </ul>
+      {notice}
+    </>
   );
 }
