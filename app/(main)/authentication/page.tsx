@@ -61,7 +61,7 @@ const AuthPage = () => {
   }
 
   return (
-    <div className="grid lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+    <div className="grid lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2">
       <CatBox className="cat-side h-72 lg:h-auto" />
       <div className="mx-auto w-full max-w-md self-center px-4 py-12">
         <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">Sign in to FlagForge</h1>

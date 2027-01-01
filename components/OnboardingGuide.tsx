@@ -92,7 +92,7 @@ const OnboardingGuide: React.FC = () => {
       </Link>
     </Masthead>
     <div className="wrap py-8">
-      <div className="sticky top-16 z-10 -mx-4 bg-background px-4 py-3 dark:bg-gray-950 sm:mx-0 sm:px-0">
+      <div className="sticky top-20 z-10 -mx-4 bg-background px-4 py-3 dark:bg-gray-950 sm:mx-0 sm:px-0">
         <div className="tab-row">
           {TABS.map((tab) => (
             <button

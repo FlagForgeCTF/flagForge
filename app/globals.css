@@ -100,6 +100,15 @@
     @apply btn bg-gray-950 text-white hover:bg-gray-800;
   }
 
+  /* Header and footer buttons, shaped like SecYourFlow's */
+  .btn-pill {
+    @apply inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[1.15rem] font-semibold transition-colors;
+  }
+
+  .btn-pill-quiet {
+    @apply border border-gray-500 bg-gray-950/50 text-white hover:bg-gray-800;
+  }
+
   .panel {
     @apply rounded bg-gray-900;
   }
@@ -186,6 +195,66 @@
       --cat-x: 0.79;
       --cat-y: 0.74;
       --cat-scale: 1.25;
+    }
+  }
+
+  /* The footer's name: a lit copy, a dark sheet over it with a soft hole that moves, and an outline on top.
+     Only the sheet moves, so nothing repaints. */
+  .glow-name {
+    --light: clamp(9rem, 24vw, 22rem);
+    position: relative;
+    padding-block: clamp(3rem, 8vw, 7rem);
+  }
+
+  .glow-name-lit {
+    @apply absolute left-0 w-full overflow-visible transition-opacity duration-300;
+    filter: drop-shadow(0 0 6px rgb(254 178 1 / 0.7)) drop-shadow(0 0 34px rgb(255 91 73 / 0.8));
+  }
+
+  .glow-name-room {
+    @apply pointer-events-none absolute -inset-x-[10%] inset-y-0 overflow-hidden;
+  }
+
+  .glow-name-light {
+    @apply h-full w-full;
+    will-change: transform;
+  }
+
+  .glow-name-light::before {
+    content: "";
+    position: absolute;
+    top: -200%;
+    left: -150%;
+    width: 400%;
+    height: 500%;
+    background: radial-gradient(
+      circle var(--light),
+      transparent 12%,
+      hsl(var(--background) / 0.22) 35%,
+      hsl(var(--background) / 0.68) 65%,
+      hsl(var(--background) / 0.92) 86%,
+      hsl(var(--background))
+    );
+  }
+
+  @media (hover: hover) {
+    .glow-name:not(:hover) .glow-name-lit {
+      opacity: 0;
+    }
+  }
+
+  @media (hover: none) {
+    .glow-name-light {
+      animation: glow-drift 9s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes glow-drift {
+    from {
+      transform: translateX(-35%);
+    }
+    to {
+      transform: translateX(35%);
     }
   }
 

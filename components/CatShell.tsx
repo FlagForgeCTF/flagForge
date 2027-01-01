@@ -62,7 +62,7 @@ const CatShell = () => {
   };
 
   return (
-    <CatBox ref={cat} className="cat-home h-[calc(100svh-4rem)] min-h-[40rem]">
+    <CatBox ref={cat} className="cat-home h-[calc(100svh-5rem)] min-h-[40rem]">
       <div className="wrap relative h-full">
         <div className="cat-words absolute inset-x-4 bottom-2.5 lg:inset-x-auto lg:bottom-[clamp(1.25rem,5vh,3.25rem)] lg:w-[min(46vw,40rem)]">
           <h1 className="text-[clamp(2.4rem,11vw,3rem)] font-extrabold leading-[0.94] tracking-[-0.05em] lg:text-[clamp(2.75rem,5.9vw,6.1rem)]">The cat has the flag.</h1>

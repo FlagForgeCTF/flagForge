@@ -558,7 +558,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed right-4 top-20 z-50 max-w-xs rounded-md px-4 py-3 text-sm font-semibold shadow-md ${messageTone}`}
+      className={`fixed right-4 top-24 z-50 max-w-xs rounded-md px-4 py-3 text-sm font-semibold shadow-md ${messageTone}`}
     >
       {message}
     </div>
@@ -611,7 +611,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
           onPointsDeducted={handleChatPointsDeducted}
         />
       )}
-      <div className="grid lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+      <div className="grid lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-7 px-[clamp(1rem,3vw,3rem)] pb-12 pt-3 lg:pt-6">
           <Link href="/problems" className="inline-flex min-h-11 items-center self-start font-bold text-amber-400 underline-offset-[5px] hover:underline">
             All challenges
@@ -774,7 +774,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
           )}
           </section>
         </div>
-        <CatBox ref={cat} className="cat-side h-[38svh] min-h-64 max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]" />
+        <CatBox ref={cat} className="cat-side h-[38svh] min-h-64 max-lg:order-first lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)]" />
       </div>
     </>
   );

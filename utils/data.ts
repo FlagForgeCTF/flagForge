@@ -28,7 +28,42 @@ export const NavbarData: NavbarItems[] = [
   },
 ];
 
+// The footer columns; the header menu shows the same groups
+export const siteLinks = [
+  {
+    title: "Practice",
+    links: [
+      { name: "Challenges", href: "/problems" },
+      { name: "Learning paths", href: "/paths" },
+      { name: "Learn GRC", href: "/learn-grc" },
+      { name: "Archives", href: "/archives" },
+      { name: "Event results", href: "/event-scoreboards" },
+    ],
+  },
+  {
+    title: "FlagForge",
+    links: [
+      { name: "About", href: "/about" },
+      { name: "Resources", href: "/resources" },
+      { name: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { name: "Licensing", href: "/licensing" },
+      { name: "Privacy", href: "/privacy-policy" },
+      { name: "Terms", href: "/terms-of-service" },
+      { name: "Cookies", href: "/cookie-consent" },
+    ],
+  },
+];
 
+export const socialLinks = [
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/flagforge/" },
+  { name: "GitHub", href: "https://github.com/FlagForgeCTF/" },
+  { name: "Instagram", href: "https://www.instagram.com/flag.forge/" },
+];
 
 const ctfQuestions: Questions[] = [
   {

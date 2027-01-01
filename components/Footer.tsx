@@ -1,72 +1,63 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import logo from "@/public/flagforge-logo.png";
+import GlowName from "@/components/GlowName";
+import { siteLinks, socialLinks } from "@/utils/data";
 
-const groups = [
-  {
-    title: "Practice",
-    links: [
-      { name: "Challenges", href: "/problems" },
-      { name: "Learning paths", href: "/paths" },
-      { name: "Learn GRC", href: "/learn-grc" },
-      { name: "Archives", href: "/archives" },
-    ],
-  },
-  {
-    title: "FlagForge",
-    links: [
-      { name: "About", href: "/about" },
-      { name: "Resources", href: "/resources" },
-      { name: "Contact", href: "/contact" },
-      { name: "Privacy Policy", href: "/privacy-policy" },
-      { name: "Licensing", href: "/licensing" },
-    ],
-  },
-  {
-    title: "Follow",
-    links: [
-      { name: "LinkedIn", href: "https://www.linkedin.com/company/flagforge/" },
-      { name: "GitHub", href: "https://github.com/FlagForgeCTF/" },
-      { name: "Instagram", href: "https://www.instagram.com/flag.forge/" },
-    ],
-  },
-];
-
+const linkClass = "inline-flex min-h-11 items-center transition-colors hover:text-white";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-700 text-gray-300">
-      <div className="wrap grid gap-10 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div className="sm:col-span-3 lg:col-span-1">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-white">
-            <Image src={logo} alt="" height={40} width={40} className="h-10 w-10 object-contain" />
-            <span className="text-xl font-extrabold tracking-tight">FlagForge</span>
-          </Link>
-          <p className="mt-4 max-w-xs">Free capture the flag challenges, built in Nepal.</p>
-          <p className="mt-4 text-sm">
-            © {new Date().getFullYear()} FlagForge. Maintained by{" "}
-            <Link href="https://www.linkedin.com/company/shyenasec/" {...external} className="link">
-              Shyena
-            </Link>
-            .
+    <footer className="relative overflow-x-clip border-t border-gray-700 bg-background text-gray-300">
+      <div className="wrap grid grid-cols-2 gap-x-8 gap-y-10 pt-16 lg:grid-cols-[2.2fr_1fr_1fr_1fr]">
+        <div className="col-span-2 leading-7 lg:col-span-1">
+          <p className="max-w-sm text-lg text-white">Free capture the flag challenges, built in Nepal.</p>
+          <p className="mt-4">
+            <a href="mailto:info@flagforgectf.com" className={linkClass}>
+              info@flagforgectf.com
+            </a>
           </p>
+          <ul className="flex flex-wrap gap-x-6">
+            {socialLinks.map(({ name, href }) => (
+              <li key={name}>
+                <a href={href} {...external} className={linkClass}>
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Link href="/problems" className="btn-pill btn-pill-quiet mt-6 h-[3.25rem] px-[1.6rem]">
+            Browse challenges
+          </Link>
         </div>
-        {groups.map((group) => (
-          <nav key={group.title} aria-label={group.title}>
-            <h2 className="font-semibold tracking-normal text-white">{group.title}</h2>
+        {siteLinks.map((group) => (
+          <nav key={group.title} aria-label={group.title} className="first-of-type:max-lg:row-span-2">
+            <p className="font-semibold text-white">{group.title}</p>
             <ul className="mt-2">
-              {group.links.map((link) => (
-                <li key={link.name}>
-                  <Link href={link.href} {...(link.href.startsWith("http") ? external : {})} className="inline-block py-1.5 hover:text-white hover:underline hover:underline-offset-4">
-                    {link.name}
+              {group.links.map(({ name, href }) => (
+                <li key={name}>
+                  <Link href={href} className={linkClass}>
+                    {name}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
         ))}
+      </div>
+
+      <div className="wrap">
+        <GlowName />
+      </div>
+
+      <div className="border-t border-gray-700">
+        <p className="wrap py-6 text-sm">
+          © {new Date().getFullYear()} FlagForge. Maintained by{" "}
+          <a href="https://www.linkedin.com/company/shyenasec/" {...external} className="link">
+            Shyena
+          </a>
+          .
+        </p>
       </div>
     </footer>
   );
