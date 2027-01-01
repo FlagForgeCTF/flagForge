@@ -1,5 +1,6 @@
 "use client";
 
+import Masthead from "@/components/Masthead";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -109,34 +110,35 @@ export default function ManagePaths() {
   const titleOf = (id: string) => challenges.find((c) => c._id === id)?.title ?? id;
   const available = challenges.filter((c) => !form.challenges.includes(c._id));
   const inputClass =
-    "w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none";
+    "w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-gray-500 outline-none";
 
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 md:p-10">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+    <div>
+      <Masthead>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Learning Paths</h1>
+            <h1 className="text-4xl font-extrabold">Learning Paths</h1>
             <p className="text-slate-500 dark:text-slate-400 mt-1">Group challenges into ordered tracks.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              className="btn-primary"
             >
               <Plus className="w-4 h-4" /> New Path
             </button>
             <button
               onClick={() => router.push("/roles/developers/admins")}
-              className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700 transition"
+              className="btn-quiet"
             >
               Back to Dashboard
             </button>
           </div>
         </div>
-
+      </Masthead>
+      <div className="wrap py-10">
         <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -150,7 +152,7 @@ export default function ManagePaths() {
             <tbody>
               {paths.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-slate-500">No paths yet.</td>
+                  <td colSpan={4} className="p-8 text-center text-slate-300">No paths yet.</td>
                 </tr>
               )}
               {paths.map((p) => (
@@ -162,14 +164,14 @@ export default function ManagePaths() {
                     <button
                       onClick={() => openEdit(p.slug)}
                       aria-label={`Edit ${p.title}`}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg dark:text-blue-400 dark:hover:bg-blue-900/30 transition"
+                      className="p-3.5 text-gray-600 hover:bg-gray-50 rounded-lg dark:text-gray-400 dark:hover:bg-red-900/30 transition"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(p.slug)}
                       aria-label={`Delete ${p.title}`}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-900/30 transition"
+                      className="p-3.5 text-red-600 hover:bg-red-50 rounded-lg dark:text-red-400 dark:hover:bg-red-900/30 transition"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -185,44 +187,44 @@ export default function ManagePaths() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 p-6 space-y-4 shadow-xl"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">{editingSlug ? "Edit Path" : "New Path"}</h2>
-              <button type="button" onClick={() => setFormOpen(false)} aria-label="Close" className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+              <button type="button" onClick={() => setFormOpen(false)} aria-label="Close" className="p-3 text-slate-300 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <label className="block space-y-1">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Title</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Title</span>
               <input required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} />
             </label>
             <label className="block space-y-1">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Description</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Description</span>
               <textarea required maxLength={2000} rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputClass} />
             </label>
             <label className="block space-y-1">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Difficulty</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Difficulty</span>
               <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value })} className={inputClass}>
                 {DIFFICULTIES.map((d) => <option key={d}>{d}</option>)}
               </select>
             </label>
 
             <div className="space-y-2">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Steps (in order)</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Steps (in order)</span>
               <ol className="space-y-1">
                 {form.challenges.map((id, i) => (
                   <li key={id} className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm">
-                    <span className="w-6 text-slate-500 tabular-nums">{i + 1}.</span>
+                    <span className="w-6 text-slate-300 tabular-nums">{i + 1}.</span>
                     <span className="flex-1 truncate text-slate-900 dark:text-slate-100">{titleOf(id)}</span>
-                    <button type="button" disabled={i === 0} onClick={() => moveStep(i, -1)} aria-label="Move up" className="p-1 text-slate-500 disabled:opacity-30">
+                    <button type="button" disabled={i === 0} onClick={() => moveStep(i, -1)} aria-label="Move up" className="p-3 text-slate-300 disabled:opacity-30">
                       <ArrowUp className="w-4 h-4" />
                     </button>
-                    <button type="button" disabled={i === form.challenges.length - 1} onClick={() => moveStep(i, 1)} aria-label="Move down" className="p-1 text-slate-500 disabled:opacity-30">
+                    <button type="button" disabled={i === form.challenges.length - 1} onClick={() => moveStep(i, 1)} aria-label="Move down" className="p-3 text-slate-300 disabled:opacity-30">
                       <ArrowDown className="w-4 h-4" />
                     </button>
-                    <button type="button" onClick={() => setForm({ ...form, challenges: form.challenges.filter((c) => c !== id) })} aria-label="Remove step" className="p-1 text-red-500">
+                    <button type="button" onClick={() => setForm({ ...form, challenges: form.challenges.filter((c) => c !== id) })} aria-label="Remove step" className="p-3 text-red-400">
                       <X className="w-4 h-4" />
                     </button>
                   </li>
@@ -241,13 +243,13 @@ export default function ManagePaths() {
               </select>
             </div>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-400">{error}</p>}
 
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setFormOpen(false)} className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">
                 Cancel
               </button>
-              <button type="submit" disabled={isSubmitting || form.challenges.length === 0} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition">
+              <button type="submit" disabled={isSubmitting || form.challenges.length === 0} className="px-4 py-2 bg-amber-400 text-gray-950 rounded-lg hover:bg-amber-300 disabled:opacity-50 transition">
                 {isSubmitting ? "Saving…" : "Save Path"}
               </button>
             </div>

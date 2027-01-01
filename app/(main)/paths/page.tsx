@@ -1,6 +1,8 @@
 "use client";
+import Masthead from "@/components/Masthead";
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import CourseRow from "@/components/CourseRow";
+import { grcModules, countTotalLessons } from "@/lib/grc-data";
 import Loading from "@/components/loading";
 
 interface PathSummary {
@@ -30,74 +32,41 @@ const PathsPage = () => {
   if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
-        <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-          <h1 className="text-3xl font-bold tracking-tight">Learning Paths</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Guided tracks of challenges. Solve each step to unlock the next.
-          </p>
-        </div>
-
-        {error ? (
-          <p className="py-20 text-center text-slate-500">{error}</p>
-        ) : paths.length === 0 ? (
-          <p className="py-20 text-center text-slate-500">No paths yet. Check back soon.</p>
-        ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {paths.map((path) => {
-              const isContentPath = path.sectionCount > 0 && path.total === 0;
-              const percent = path.total ? Math.round((path.completed / path.total) * 100) : 0;
-              return (
-                <li key={path._id}>
-                  <Link
-                    href={`/paths/${path.slug}`}
-                    className="block h-full rounded-lg border border-slate-200 dark:border-slate-800 p-5 hover:border-red-500 dark:hover:border-red-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="font-semibold">{path.title}</h2>
-                      <div className="flex gap-2 shrink-0">
-                        {isContentPath && (
-                          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-                            Guide
-                          </span>
-                        )}
-                        <span className="rounded-full bg-amber-100 dark:bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-                          {path.difficulty}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-400">{path.description}</p>
-                    {isContentPath ? (
-                      <div className="mt-4 text-xs text-slate-500">
-                        {path.sectionCount} sections
-                      </div>
-                    ) : (
-                      <>
-                        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-                          <span>{path.completed}/{path.total} steps</span>
-                          <span className="tabular-nums">{percent}%</span>
-                        </div>
-                        <div
-                          className="mt-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
-                          role="progressbar"
-                          aria-valuenow={percent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label={`${path.title} progress`}
-                        >
-                          <div className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-400" style={{ width: `${percent}%` }} />
-                        </div>
-                      </>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+    <>
+    <Masthead cat>
+      <h1 className="title">Follow the cat</h1>
+      <p className="mt-4 max-w-xl text-lg font-medium">Courses to read and challenges to solve, one paw print at a time.</p>
+    </Masthead>
+    <div className="pb-16 pt-8 lg:pb-20">
+      {error && (
+        <p role="alert" className="wrap mb-6 font-semibold">
+          The learning paths didn&apos;t load. Refresh the page to try again.
+        </p>
+      )}
+      <ul className="border-b border-gray-700">
+        {paths.map((path) => (
+          <li key={path._id}>
+            <CourseRow
+              href={`/paths/${path.slug}`}
+              title={path.title}
+              text={path.description}
+              meta={`${path.difficulty}, ${
+                path.sectionCount > 0 && path.total === 0 ? `${path.sectionCount} sections to read` : `${path.completed} of ${path.total} challenges solved`
+              }`}
+            />
+          </li>
+        ))}
+        <li>
+          <CourseRow
+            href="/learn-grc"
+            title="Governance, risk and compliance"
+            text="The side of security that decides what to protect, measures the risk and proves the rules are followed. Free to read without an account."
+            meta={`${grcModules.length} modules, ${countTotalLessons()} lessons`}
+          />
+        </li>
+      </ul>
     </div>
+    </>
   );
 };
 

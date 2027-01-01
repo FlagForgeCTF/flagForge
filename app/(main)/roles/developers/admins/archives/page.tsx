@@ -1,5 +1,6 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -234,18 +235,13 @@ const ArchivesManagement: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-10 dark:bg-slate-950">
-      <div className="pointer-events-none absolute -top-24 right-[-10%] h-80 w-80 rounded-full bg-purple-200/70 blur-3xl dark:bg-purple-900/30" />
-      <div className="pointer-events-none absolute -bottom-28 left-[-10%] h-96 w-96 rounded-full bg-blue-200/60 blur-3xl dark:bg-blue-900/30" />
-      
-      <div className="relative max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70 sm:p-8">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-100/60 via-transparent to-white/40 opacity-70 dark:from-purple-900/20" />
+    <div>
+      <Masthead>
+        <div>
           <div className="relative">
             <button
               onClick={() => router.push('/roles/developers/admins')}
-              className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              className="link inline-flex min-h-11 items-center gap-2 text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Dashboard
@@ -254,10 +250,7 @@ const ArchivesManagement: React.FC = () => {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <div className="flex items-center space-x-3 mb-3">
-                  <div className="p-3 bg-purple-500 rounded-2xl shadow-lg">
-                    <Archive className="w-7 h-7 text-white" />
-                  </div>
-                  <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 dark:text-gray-100">
+                  <h1 className="text-4xl font-extrabold">
                     CTF Archives
                   </h1>
                 </div>
@@ -283,7 +276,7 @@ const ArchivesManagement: React.FC = () => {
                   setSelectedFile(null);
                   setShowForm(!showForm);
                 }}
-                className="inline-flex items-center gap-2 rounded-full bg-purple-500 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-purple-600 transition"
+                className="btn-primary"
               >
                 <Plus className="w-5 h-5" />
                 Add Archive
@@ -291,10 +284,11 @@ const ArchivesManagement: React.FC = () => {
             </div>
           </div>
         </div>
-
+      </Masthead>
+      <div className="wrap space-y-8 py-10">
         {/* Add Form */}
         {showForm && (
-          <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70 sm:p-8">
+          <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-gray-50 p-6 dark:border-gray-800 dark:bg-slate-900/70 sm:p-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
               {editingChallenge ? 'Edit Archived Challenge' : 'Add New Archived Challenge'}
             </h2>
@@ -302,7 +296,7 @@ const ArchivesManagement: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Challenge Title *
                   </label>
                   <input
@@ -310,19 +304,19 @@ const ArchivesManagement: React.FC = () => {
                     required
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                     placeholder="Enter challenge title"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Challenge Type *
                   </label>
                   <select
                     value={formData.challengeType}
                     onChange={(e) => setFormData({ ...formData, challengeType: e.target.value as 'link' | 'file' })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   >
                     <option value="link">External Link</option>
                     <option value="file">File Upload</option>
@@ -331,7 +325,7 @@ const ArchivesManagement: React.FC = () => {
 
                 {formData.challengeType === 'link' ? (
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                       Challenge Link *
                     </label>
                     <input
@@ -339,13 +333,13 @@ const ArchivesManagement: React.FC = () => {
                       required
                       value={formData.challengeLink}
                       onChange={(e) => setFormData({ ...formData, challengeLink: e.target.value })}
-                      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                       placeholder="https://..."
                     />
                   </div>
                 ) : (
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                       Challenge File {editingChallenge ? '(Upload new file to replace current)' : '*'}
                     </label>
                     <div className="relative">
@@ -353,13 +347,13 @@ const ArchivesManagement: React.FC = () => {
                         type="file"
                         required={!editingChallenge}
                         onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900/20 dark:file:text-purple-300"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100 dark:file:bg-red-900/20 dark:file:text-gray-300"
                         accept=".zip,.pdf,.txt,.png,.jpg,.jpeg"
                       />
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         Supported formats: ZIP, PDF, TXT, PNG, JPG (Max: 50MB)
                         {editingChallenge && editingChallenge.challengeFile && (
-                          <span className="block text-blue-600 dark:text-blue-400">
+                          <span className="block text-gray-600 dark:text-gray-400">
                             Current file: {editingChallenge.challengeFile.split('/').pop()}
                           </span>
                         )}
@@ -369,19 +363,19 @@ const ArchivesManagement: React.FC = () => {
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Event Name
                   </label>
                   <input
                     type="text"
                     value={formData.eventName}
                     onChange={(e) => setFormData({ ...formData, eventName: e.target.value })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Event Date *
                   </label>
                   <input
@@ -389,31 +383,31 @@ const ArchivesManagement: React.FC = () => {
                     required
                     value={formData.eventDate}
                     onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Category
                   </label>
                   <input
                     type="text"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                     placeholder="e.g., Web, Crypto, Forensics"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Difficulty
                   </label>
                   <select
                     value={formData.difficulty}
                     onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   >
                     <option value="Easy">Easy</option>
                     <option value="Medium">Medium</option>
@@ -423,7 +417,7 @@ const ArchivesManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Solve Count
                   </label>
                   <input
@@ -431,13 +425,13 @@ const ArchivesManagement: React.FC = () => {
                     min="0"
                     value={formData.solveCount}
                     onChange={(e) => setFormData({ ...formData, solveCount: parseInt(e.target.value) || 0 })}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Description *
                 </label>
                 <textarea
@@ -445,7 +439,7 @@ const ArchivesManagement: React.FC = () => {
                   rows={4}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
                   placeholder="Enter challenge description"
                 />
               </div>
@@ -454,7 +448,7 @@ const ArchivesManagement: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 rounded-xl bg-purple-500 px-6 py-3 font-semibold text-white hover:bg-purple-600 disabled:opacity-50 transition"
+                  className="flex-1 rounded-xl bg-amber-400 px-6 py-3 font-semibold text-gray-950 hover:bg-amber-300 disabled:opacity-50 transition"
                 >
                   {submitting ? (editingChallenge ? 'Updating...' : 'Creating...') : (editingChallenge ? 'Update Archive' : 'Create Archive')}
                 </button>
@@ -475,9 +469,8 @@ const ArchivesManagement: React.FC = () => {
           {challenges.map((challenge) => (
             <div
               key={challenge._id}
-              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-lg backdrop-blur transition hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-slate-900/70"
+              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-gray-50 p-6 transition dark:border-gray-800 dark:bg-slate-900/70"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-100/40 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100 dark:from-purple-900/20" />
               
               <div className="relative space-y-4">
                 <div className="flex items-start justify-between">
@@ -487,14 +480,14 @@ const ArchivesManagement: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleEdit(challenge)}
-                      className="p-2 rounded-lg text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
+                      className="p-2 rounded-lg text-gray-300 hover:bg-gray-50 dark:hover:bg-red-900/20 transition"
                       title="Edit challenge"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(challenge._id)}
-                      className="p-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+                      className="p-2 rounded-lg text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
                       title="Delete challenge"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -507,21 +500,21 @@ const ArchivesManagement: React.FC = () => {
                 </p>
 
                 <div className="flex flex-wrap gap-2">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
+                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
                     challenge.challengeType === 'link' 
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                       : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
                   }`}>
-                    {challenge.challengeType === 'link' ? '🔗 Link' : '📁 File'}
+                    {challenge.challengeType === 'link' ? 'Link' : 'File'}
                   </span>
                   {challenge.category && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-red-900/30 dark:text-gray-300">
                       <Tag className="w-3 h-3" />
                       {challenge.category}
                     </span>
                   )}
                   {challenge.difficulty && (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
+                    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
                       challenge.difficulty === 'Easy' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
                       challenge.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300' :
                       challenge.difficulty === 'Hard' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300' :
@@ -549,7 +542,7 @@ const ArchivesManagement: React.FC = () => {
                   href={challenge.challengeType === 'link' ? challenge.challengeLink : challenge.challengeFile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-purple-500 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-600 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-semibold text-gray-950 hover:bg-amber-300 transition"
                 >
                   {challenge.challengeType === 'link' ? 'View Challenge' : 'Download File'}
                   <ExternalLink className="w-4 h-4" />

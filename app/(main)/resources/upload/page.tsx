@@ -76,8 +76,8 @@ const validateFormData = (formData: FormData): string | null => {
 
 // Components
 const LoadingScreen: React.FC = () => (
-  <div className="min-h-screen bg-gradient-to-br from-rose-50 to-rose-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
-    <div className="text-rose-500 text-xl font-bold">Loading...</div>
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="text-red-400 text-xl font-bold">Loading</div>
   </div>
 );
 
@@ -124,7 +124,7 @@ const FormField: React.FC<{
   required = false,
 }) => (
   <div>
-    <label className="block uppercase tracking-wide text-gray-700 dark:text-gray-300 text-xs font-bold mb-2">
+    <label htmlFor={id} className="block text-gray-700 dark:text-gray-300 text-xs font-bold mb-2">
       {label}
     </label>
     {type === "select" ? (
@@ -132,7 +132,7 @@ const FormField: React.FC<{
         id={id}
         value={value}
         onChange={onChange}
-        className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 py-3 px-4 rounded-lg focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200"
+        className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 py-3 px-4 rounded-lg focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200"
         required={required}
       >
         <option value="All" disabled>
@@ -151,7 +151,7 @@ const FormField: React.FC<{
         value={value}
         onChange={onChange}
         rows={rows}
-        className="w-full bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 resize-none placeholder:text-gray-500 dark:placeholder:text-gray-400"
+        className="w-full bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 resize-none placeholder:text-gray-500 dark:placeholder:text-gray-400"
         required={required}
       />
     ) : (
@@ -161,7 +161,7 @@ const FormField: React.FC<{
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="w-full bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+        className="w-full bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 placeholder:text-gray-500 dark:placeholder:text-gray-400"
         required={required}
       />
     )}
@@ -197,7 +197,7 @@ const ConfirmationPopup: React.FC<{
   if (!show) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-black dark:bg-opacity-70 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center gap-3 mb-6">
             <AlertCircle className="w-8 h-8 text-amber-500" />
@@ -236,11 +236,11 @@ const ConfirmationPopup: React.FC<{
             <button
               onClick={onConfirm}
               disabled={isSubmitting}
-              className="px-6 py-2 bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white rounded-lg font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-gray-950 rounded-lg font-semibold transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-full animate-spin"></div>
                   Submitting...
                 </>
               ) : (
@@ -392,21 +392,21 @@ const ResourceUploadPage: React.FC = () => {
   if (status === "unauthenticated") return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 to-rose-100 dark:from-gray-900 dark:to-gray-800 p-4">
+    <div className="p-4">
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl sm:text-5xl font-bold text-rose-500 dark:text-rose-400">
+          <h1 className="text-4xl font-extrabold">
             Upload Resource
           </h1>
           <button
             onClick={() => signOut({ redirect: true, callbackUrl: "/roles/developers/admins/auth" })}
-            className="bg-gray-500 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+            className="bg-gray-500 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold transition duration-200"
           >
             Logout
           </button>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-8">
           <form onSubmit={handleInitialSubmit} className="space-y-6">
             <div className="grid grid-cols-1 gap-6">
               <FormField
@@ -456,7 +456,7 @@ const ResourceUploadPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 rounded-xl px-8 py-3 text-white font-bold text-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-rose-200 dark:focus:ring-rose-800 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-amber-400 hover:bg-amber-300 rounded-xl px-8 py-3 text-gray-950 font-bold text-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-red-200 dark:focus:ring-red-800 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Upload className="w-5 h-5" />
                 Upload Resource

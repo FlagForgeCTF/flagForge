@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     // Fetch challenges and total count
     const [challenges, total] = await Promise.all([
       ArchivedChallenge.find(query)
+        .select("-uploadedBy") // Admin's email
         .sort({ eventDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit)

@@ -5,58 +5,27 @@
 /* Root theme variables */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 0 72% 51%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 0 72% 51%;
-    --chart-1: 0 72% 51%;
-    --chart-2: 38 92% 50%;
-    --chart-3: 215 19% 35%;
-    --chart-4: 142 71% 45%;
-    --chart-5: 0 91% 71%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 229 84% 5%;
-    --foreground: 210 40% 98%;
-    --card: 229 84% 5%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 0 84% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 0 84% 60%;
-    --chart-1: 0 84% 60%;
-    --chart-2: 43 96% 56%;
-    --chart-3: 215 20% 65%;
-    --chart-4: 142 69% 58%;
-    --chart-5: 0 94% 82%;
+    color-scheme: dark;
+    --background: 210 23% 5%;
+    --foreground: 40 54% 92%;
+    --card: 210 21% 9%;
+    --card-foreground: 40 54% 92%;
+    --popover: 210 21% 9%;
+    --popover-foreground: 40 54% 92%;
+    --primary: 42 99% 50%;
+    --primary-foreground: 210 23% 5%;
+    --secondary: 208 18% 20%;
+    --secondary-foreground: 40 54% 92%;
+    --muted: 208 18% 20%;
+    --muted-foreground: 207 13% 69%;
+    --accent: 208 18% 20%;
+    --accent-foreground: 40 54% 92%;
+    --destructive: 5 100% 64%;
+    --destructive-foreground: 210 23% 5%;
+    --border: 208 18% 20%;
+    --input: 208 14% 34%;
+    --ring: 42 99% 50%;
+    --radius: 0.25rem;
   }
 
   * {
@@ -67,8 +36,166 @@
     @apply bg-background text-foreground;
   }
 
-  /* Custom dark mode styles */
-  .dark .logo-flame {
-    filter: brightness(1.2) saturate(1.2);
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[120rem];
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+
+  .title {
+    font-size: clamp(2.75rem, 5.9vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.94;
+  }
+
+  .heading {
+    @apply text-4xl font-extrabold leading-[1.02] sm:text-5xl;
+    letter-spacing: -0.04em;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-5 text-base font-bold transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn border-2 border-amber-400 text-amber-400 hover:bg-amber-400 hover:text-gray-950;
+  }
+
+  .btn-quiet {
+    @apply btn border-2 border-gray-500 hover:border-amber-400 hover:bg-amber-400 hover:text-gray-950;
+  }
+
+  /* On an amber ground */
+  .btn-dark {
+    @apply btn bg-gray-950 text-white hover:bg-gray-800;
+  }
+
+  .panel {
+    @apply rounded bg-gray-900;
+  }
+
+  a.panel,
+  .panel-link {
+    @apply transition-colors hover:bg-gray-800;
+  }
+
+  .field {
+    @apply min-h-12 w-full rounded border-2 border-gray-500 bg-gray-950 px-3 text-base text-white placeholder:text-gray-400;
+  }
+
+  /* One big line per thing; the whole line turns amber under the pointer */
+  .row-link {
+    @apply border-t border-gray-700 hover:bg-amber-400 hover:text-gray-950 focus-visible:bg-amber-400 focus-visible:text-gray-950;
+    outline-offset: -2px;
+  }
+
+  /* A command line: no box, one thick line under it */
+  .prompt {
+    @apply flex items-center border-b-[3px] border-amber-400 bg-gray-950/90 focus-within:border-white;
+  }
+
+  .prompt input {
+    @apply min-w-0 flex-1 border-0 bg-transparent outline-none;
+    caret-color: theme("colors.amber.400");
+  }
+
+  /* Lesson text: amber marks, and notes without the quote marks and italics of a quotation */
+  .lesson {
+    --tw-prose-invert-bullets: theme("colors.amber.400");
+    --tw-prose-invert-counters: theme("colors.amber.400");
+  }
+
+  .lesson blockquote {
+    @apply border-l-4 border-amber-400 font-medium not-italic;
+  }
+
+  .lesson blockquote p::before,
+  .lesson blockquote p::after,
+  .lesson code::before,
+  .lesson code::after {
+    content: none !important;
+  }
+
+  .lesson pre {
+    @apply border border-gray-700 bg-gray-900;
+  }
+
+  /* Where the cat sits (lib/cat.ts reads these) */
+  .cat-home {
+    --cat-x: 0.5;
+    --cat-y: 0.325;
+    --cat-scale: 0.8;
+    --cat-lx: 0.42;
+  }
+
+  .cat-peek {
+    --cat-x: 0.5;
+    --cat-y: 0.41;
+    --cat-scale: 0.56;
+  }
+
+  .cat-side {
+    --cat-y: 0.46;
+    --cat-scale: 0.94;
+  }
+
+  @media (min-width: 640px) {
+    .cat-home {
+      --cat-scale: 0.6;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cat-home {
+      --cat-x: 0.71;
+      --cat-y: 0.47;
+      --cat-scale: 1;
+    }
+
+    .cat-peek {
+      --cat-x: 0.79;
+      --cat-y: 0.74;
+      --cat-scale: 1.25;
+    }
+  }
+
+  /* Sideways-scrolling tab rows: no bar under the tabs */
+  .tab-row {
+    @apply flex gap-1 overflow-x-auto;
+    scrollbar-width: none;
+  }
+
+  .link {
+    @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;
   }
 }

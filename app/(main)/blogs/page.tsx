@@ -1,9 +1,12 @@
 "use client";
 
+import Masthead from "@/components/Masthead";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Loading from "@/components/loading";
+import PageMessage from "@/components/PageMessage";
+import Paw from "@/components/Paw";
 import JsonLd from "@/components/JsonLd";
 
 interface BlogPost {
@@ -70,65 +73,21 @@ export default function BlogsPage() {
     });
   };
 
-  if (loading) {
-    return (
-      <div
-        className={`min-h-screen bg-[#f8f4f1] dark:bg-[#0b0b0b] transition-colors duration-300 relative overflow-hidden`}
-      >
-        <h1 className="sr-only">FlagForge Blog</h1>
-        <h2 className="sr-only">CTF tutorials and cybersecurity updates</h2>
-        <h3 className="sr-only">Latest blog posts</h3>
-        <h4 className="sr-only">Blog listing</h4>
-        <div className="pointer-events-none absolute -top-48 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(248,113,113,0.25),rgba(248,113,113,0))] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.2),rgba(251,146,60,0))] blur-3xl" />
-        <div className="relative z-10 flex min-h-screen items-center justify-center">
-          <Loading />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Loading />;
 
   if (error) {
     return (
-      <div
-        className={`min-h-screen bg-[#f8f4f1] dark:bg-[#0b0b0b] flex items-center justify-center transition-colors duration-300 relative overflow-hidden px-4`}
-      >
-        <h1 className="sr-only">FlagForge Blog</h1>
-        <h2 className="sr-only">Blog error state</h2>
-        <h3 className="sr-only">Unable to load posts</h3>
-        <h4 className="sr-only">Try again to view articles</h4>
-        <div className="pointer-events-none absolute -top-48 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(248,113,113,0.25),rgba(248,113,113,0))] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.2),rgba(251,146,60,0))] blur-3xl" />
-        <div className="text-center bg-white/80 dark:bg-white/[0.03] backdrop-blur-2xl border border-white/60 dark:border-white/10 shadow-2xl rounded-[2.5rem] p-10 max-w-md w-full relative z-10">
-          <h2 className="text-2xl font-bold text-red-500 mb-4 transition-colors duration-300">
-            Error Loading Posts
-          </h2>
-          <p
-            className={` text-gray-700 dark:text-gray-300 transition-colors duration-300`}
-          >
-            {error}
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-6 px-6 py-3 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-all duration-300 shadow-lg shadow-red-500/30 active:scale-95"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
+      <PageMessage title="The blog didn't load" text="The posts come from another service that isn't answering right now.">
+        <button onClick={() => window.location.reload()} className="btn-primary">
+          Try again
+        </button>
+      </PageMessage>
     );
   }
 
   return (
-    <div
-      className={`min-h-screen bg-[#f8f4f1] dark:bg-[#0b0b0b] transition-colors duration-300 relative overflow-hidden`}
-    >
-      <h2 className="sr-only">FlagForge Blog Categories</h2>
-      <h3 className="sr-only">CTF insights and cybersecurity guides</h3>
-      <h4 className="sr-only">Browse blog entries</h4>
-      <div className="pointer-events-none absolute -top-48 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(248,113,113,0.2),rgba(248,113,113,0))] blur-3xl" />
-      <div className="pointer-events-none absolute top-24 left-10 h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.2),rgba(251,146,60,0))] blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(244,63,94,0.18),rgba(244,63,94,0))] blur-3xl" />
+    <>
+    <Masthead cat>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -146,115 +105,44 @@ export default function BlogsPage() {
         }}
       />
       <JsonLd data={breadcrumbData} />
-      <div className="max-w-7xl mx-auto px-4 py-10 relative z-10">
-        <header className="relative overflow-hidden rounded-[2.75rem] border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-2xl shadow-[0_40px_90px_-35px_rgba(15,23,42,0.45)] p-8 md:p-10 mb-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(248,113,113,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_at_top,rgba(248,113,113,0.12),rgba(2,6,23,0))]" />
-          <div className="relative">
-            <h1 className="text-3xl md:text-4xl font-bold text-red-500 mb-3 transition-colors duration-300 tracking-tight">
-              Blog Posts
-            </h1>
-            <p
-              className={` text-lg text-gray-700 dark:text-gray-300 transition-colors duration-300 max-w-2xl`}
-            >
-              Discover insights, tutorials, and stories from our team
-            </p>
-          </div>
-        </header>
-
-        {/* Posts Grid */}
-        {posts.length === 0 ? (
-          <div className="text-center py-16 bg-white/70 dark:bg-white/[0.03] border border-white/60 dark:border-white/10 rounded-[2.5rem] shadow-xl">
-            <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2 transition-colors duration-300">
-              No posts found
-            </h3>
-            <p
-              className={` text-gray-600 dark:text-gray-400 transition-colors duration-300`}
-            >
-              Check back later for new content!
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
-            {posts.map((post) => {
-              const postSlug = post.slug || post.id;
-              return (
-              <article
-                key={post.id}
-                className="group relative overflow-hidden rounded-[2rem] border border-white/60 dark:border-white/10 bg-white/80 dark:bg-white/[0.03] backdrop-blur-2xl transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_35px_70px_-30px_rgba(15,23,42,0.5)] hover:border-red-200/80 dark:hover:border-red-500/30 h-full flex flex-col"
-              >
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(248,113,113,0.12),rgba(255,255,255,0))] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                {/* Thumbnail Image */}
-                {post.thumbnail && (
-                  <div className="relative h-48 overflow-hidden">
+      <h1 className="title">Blog</h1>
+      <p className="mt-3 text-lg text-gray-600 dark:text-gray-300">Writeups and tutorials from the FlagForge team.</p>
+    </Masthead>
+    <div className="wrap py-12 lg:py-16">
+      {posts.length === 0 ? (
+        <p className="mt-10">Nothing published yet.</p>
+      ) : (
+        <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post, i) => (
+            <li key={post.id}>
+              <Link href={`/blogs/${post.slug || post.id}`} className="group block">
+                <span className="relative mb-4 block aspect-video overflow-hidden rounded bg-gray-900">
+                  {/* A paw print shows when a post has no cover, or when its cover fails to load */}
+                  <Paw className={`absolute inset-0 m-auto h-3/5 text-gray-600 transition-colors group-hover:text-amber-400 ${i % 2 ? "rotate-12" : "-rotate-12"}`} />
+                  {post.thumbnail && (
                     <Image
                       src={post.thumbnail}
-                      alt={post.title}
+                      alt=""
                       fill
                       sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                       // Notion thumbnails can be hosted anywhere, not just remotePatterns hosts
                       unoptimized
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                      className="object-cover"
                     />
-                  </div>
-                )}
-                {!post.thumbnail && (
-                  <div className="relative h-48 overflow-hidden bg-[linear-gradient(120deg,rgba(248,113,113,0.15),rgba(251,146,60,0.08),rgba(255,255,255,0))] dark:bg-[linear-gradient(120deg,rgba(248,113,113,0.2),rgba(251,146,60,0.08),rgba(2,6,23,0))]">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.6),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08),rgba(2,6,23,0))]" />
-                  </div>
-                )}
-
-                <div className="p-6 flex flex-col flex-1 relative">
-                  <div className="flex items-center justify-between mb-4">
-                    <time className="text-xs uppercase tracking-[0.2em] text-red-500 font-semibold transition-colors duration-300">
-                      {formatDate(post.created)}
-                    </time>
-                    {post.status && (
-                      <span className="px-3 py-1 text-[10px] font-semibold uppercase tracking-widest bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full transition-colors duration-300">
-                        {post.status}
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-red-500 dark:group-hover:text-red-500 transition-colors duration-300 line-clamp-2">
-                    <Link href={`/blogs/${postSlug}`}>{post.title}</Link>
-                  </h2>
-
-                  {post.excerpt && (
-                    <p
-                      className={` text-gray-700 dark:text-gray-300 mb-6 line-clamp-3 transition-colors duration-300`}
-                    >
-                      {post.excerpt}
-                    </p>
                   )}
-
-                  <div className="mt-auto flex items-center justify-between pt-5 border-t border-gray-100 dark:border-white/5">
-                    <Link
-                      href={`/blogs/${postSlug}`}
-                      className="inline-flex items-center text-red-500 font-semibold hover:text-red-600 transition-colors duration-300"
-                    >
-                      Read more
-                      <svg
-                        className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-            })}
-          </div>
-        )}
-      </div>
+                </span>
+                <h2 className="text-xl font-semibold group-hover:underline group-hover:underline-offset-4">{post.title}</h2>
+                <time dateTime={post.created} className="mt-1 block text-sm text-gray-600 dark:text-gray-300">
+                  {formatDate(post.created)}
+                </time>
+                {post.excerpt && <p className="mt-2 line-clamp-3 text-gray-700 dark:text-gray-200">{post.excerpt}</p>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
+    </>
   );
 }

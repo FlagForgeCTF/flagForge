@@ -31,7 +31,7 @@ const AdvertisementCard: React.FC<AdvertisementCardProps> = ({
           fill
           className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/20 text-[10px] text-white font-medium uppercase tracking-wider">
+        <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/20 text-[10px] text-white font-semibold uppercase tracking-wider">
           Sponsored
         </div>
       </div>

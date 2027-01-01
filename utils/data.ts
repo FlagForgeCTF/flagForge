@@ -8,12 +8,12 @@ export const NavbarData: NavbarItems[] = [
   },
   {
     href: "/problems",
-    tags: "Problems",
+    tags: "Challenges",
     style: undefined
   },
   {
     href: "/paths",
-    tags: "Paths",
+    tags: "Learn",
     style: undefined
   },
   {
@@ -22,18 +22,8 @@ export const NavbarData: NavbarItems[] = [
     style: undefined
   },
   {
-    href: "/archives",
-    tags: "Archives",
-    style: undefined
-  },
-  {
-    href: "/learn-grc",
-    tags: "Learn GRC",
-    style: undefined
-  },
-  {
     href: "https://blog.flagforgectf.com",
-    tags: "Blogs",
+    tags: "Blog",
     style: undefined
   },
 ];

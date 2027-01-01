@@ -1,5 +1,6 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -280,29 +281,23 @@ const AdminEventScoreboardsPage: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-10 dark:bg-slate-950">
-      {/* Background decorations */}
-      <div className="pointer-events-none absolute -top-24 right-[-10%] h-80 w-80 rounded-full bg-blue-200/70 blur-3xl dark:bg-blue-900/30" />
-      <div className="pointer-events-none absolute -bottom-28 left-[-10%] h-96 w-96 rounded-full bg-rose-200/60 blur-3xl dark:bg-rose-900/30" />
-      
-      <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8">
+    <div>
+      <Masthead>
+        <div>
           <div className="mb-4 flex items-center gap-4">
             <button
               onClick={() => router.push('/roles/developers/admins')}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              className="link inline-flex min-h-11 items-center gap-2 text-sm"
             >
               <ArrowLeft className="h-5 w-5" />
               Back to Admin Dashboard
             </button>
           </div>
           
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="mb-4 flex items-center gap-3">
-                <Trophy className="h-8 w-8 text-yellow-500" />
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+                                <h1 className="text-4xl font-extrabold">
                   Event Scoreboards Management
                 </h1>
               </div>
@@ -310,7 +305,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                 Manage CTF event scoreboards and winners
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={async () => {
                   try {
@@ -327,7 +322,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                     alert('Debug failed. Check console.');
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-xl font-medium hover:bg-gray-700 transition-colors text-sm"
+                className="btn-quiet"
               >
                 Debug Data
               </button>
@@ -341,11 +336,11 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       const result = await response.json();
                       
                       if (result.success) {
-                        alert(`✅ ${result.message}`);
+                        alert(`${result.message}`);
                         fetchScoreboards();
                       } else {
                         console.error('Migration failed:', result);
-                        let errorMessage = `❌ ${result.message}`;
+                        let errorMessage = `${result.message}`;
                         if (result.errors && result.errors.length > 0) {
                           errorMessage += '\n\nErrors:\n' + result.errors.join('\n');
                         }
@@ -353,11 +348,11 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       }
                     } catch (error) {
                       console.error('Migration error:', error);
-                      alert('❌ Migration failed. Check console for details.');
+                      alert('Migration failed. Check console for details.');
                     }
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors text-sm"
+                className="btn-quiet"
               >
                 Clean Data
               </button>
@@ -366,7 +361,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                   resetForm();
                   setShowForm(true);
                 }}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-2xl font-semibold hover:from-rose-600 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                className="btn-primary"
               >
                 <Plus className="h-5 w-5" />
                 Add Event Scoreboard
@@ -374,11 +369,12 @@ const AdminEventScoreboardsPage: React.FC = () => {
             </div>
           </div>
         </div>
-
+      </Masthead>
+      <div className="wrap py-10">
         {/* Form Modal */}
         {showForm && (
           <div className="fixed inset-0 bg-black/50 flex items-start justify-center z-50 p-2 sm:p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full my-4 sm:my-8 shadow-2xl min-h-fit">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full my-4 sm:my-8 min-h-fit">
               <div className="p-4 sm:p-6 max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-4rem)] overflow-y-auto">
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
@@ -403,7 +399,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         required
                         value={formData.title}
                         onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                         placeholder="e.g., PGS CTF 2026 Scoreboard"
                       />
                     </div>
@@ -417,7 +413,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         required
                         value={formData.eventName}
                         onChange={(e) => setFormData(prev => ({ ...prev, eventName: e.target.value }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                         placeholder="e.g., PGS CTF 2026"
                       />
                     </div>
@@ -431,7 +427,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         required
                         value={formData.eventDate}
                         onChange={(e) => setFormData(prev => ({ ...prev, eventDate: e.target.value }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                       />
                     </div>
 
@@ -444,7 +440,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         required
                         value={formData.scoreboardUrl}
                         onChange={(e) => setFormData(prev => ({ ...prev, scoreboardUrl: e.target.value }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                         placeholder="https://event.flagforgectf.com/games/2/scoreboard"
                       />
                     </div>
@@ -458,7 +454,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         min="0"
                         value={formData.totalTeams}
                         onChange={(e) => setFormData(prev => ({ ...prev, totalTeams: parseInt(e.target.value) || 0 }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                       />
                     </div>
 
@@ -471,7 +467,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                         min="0"
                         value={formData.totalPlayers}
                         onChange={(e) => setFormData(prev => ({ ...prev, totalPlayers: parseInt(e.target.value) || 0 }))}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                       />
                     </div>
                   </div>
@@ -485,7 +481,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       rows={3}
                       value={formData.description}
                       onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                       placeholder="Brief description of the event..."
                     />
                   </div>
@@ -498,9 +494,9 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       type="file"
                       accept="image/*"
                       onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white transition-colors"
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white transition-colors"
                     />
-                    <p className="text-sm text-gray-500 mt-2">
+                    <p className="text-sm text-gray-300 mt-2">
                       Upload an image for the event (max 10MB)
                     </p>
                   </div>
@@ -511,9 +507,9 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       id="isActive"
                       checked={formData.isActive}
                       onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                      className="w-4 h-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500"
+                      className="w-4 h-4 rounded border-gray-700 text-red-400 focus:ring-red-500"
                     />
-                    <label htmlFor="isActive" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="isActive" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                       Active (visible to users)
                     </label>
                   </div>
@@ -522,7 +518,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-semibold hover:from-rose-600 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                      className="flex items-center justify-center gap-2 px-6 py-3 text-gray-950 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-300 bg-amber-400 hover:bg-amber-300"
                     >
                       <Save className="h-4 w-4" />
                       {submitting ? 'Saving...' : 'Save Event Scoreboard'}
@@ -545,7 +541,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
         <div className="space-y-6">
           {scoreboards.length === 0 ? (
             <div className="text-center py-16">
-              <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-12 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70">
+              <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-gray-50 p-12 dark:border-gray-800 dark:bg-slate-900/70">
                 <Trophy className="mx-auto h-20 w-20 text-gray-400 mb-6" />
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                   No Event Scoreboards
@@ -558,7 +554,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                     resetForm();
                     setShowForm(true);
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-2xl font-semibold hover:from-rose-600 hover:to-pink-700 transition-all duration-300"
+                  className="inline-flex items-center gap-2 px-6 py-3 text-gray-950 rounded-2xl font-semibold transition-colors duration-300 bg-amber-400 hover:bg-amber-300"
                 >
                   <Plus className="h-5 w-5" />
                   Add Your First Event
@@ -569,7 +565,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
             scoreboards.map((scoreboard) => (
               <div
                 key={scoreboard._id}
-                className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-8 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70"
+                className="relative overflow-hidden rounded-3xl border border-white/70 bg-gray-50 p-8 dark:border-gray-800 dark:bg-slate-900/70"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -577,10 +573,10 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
                         {scoreboard.title}
                       </h3>
-                      <span className={`px-3 py-1 text-sm font-semibold rounded-full ${
+                      <span className={`px-3 py-1 text-sm font-semibold rounded-md ${
                         scoreboard.isActive 
                           ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
-                          : 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400'
+                          : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-400'
                       }`}>
                         {scoreboard.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -592,16 +588,16 @@ const AdminEventScoreboardsPage: React.FC = () => {
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-gray-600 dark:text-gray-400 mb-6">
                       <div className="flex items-center gap-2">
-                        <Calendar className="h-5 w-5 text-blue-500" />
-                        <span className="font-medium">{formatDate(scoreboard.eventDate)}</span>
+                        <Calendar className="h-5 w-5 text-gray-300" />
+                        <span className="font-semibold">{formatDate(scoreboard.eventDate)}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-green-500" />
-                        <span className="font-medium">{scoreboard.totalTeams} teams</span>
+                        <span className="font-semibold">{scoreboard.totalTeams} teams</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Medal className="h-5 w-5 text-purple-500" />
-                        <span className="font-medium">{scoreboard.totalPlayers} players</span>
+                        <Medal className="h-5 w-5 text-gray-300" />
+                        <span className="font-semibold">{scoreboard.totalPlayers} players</span>
                       </div>
                     </div>
 
@@ -612,7 +608,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                           alt={scoreboard.title}
                           width={300}
                           height={150}
-                          className="rounded-2xl object-cover shadow-lg"
+                          className="rounded-2xl object-cover"
                         />
                       </div>
                     )}
@@ -623,7 +619,7 @@ const AdminEventScoreboardsPage: React.FC = () => {
                       href={scoreboard.scoreboardUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20 rounded-xl transition-colors"
+                      className="p-3 text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-red-900/20 rounded-xl transition-colors"
                       title="View Scoreboard"
                     >
                       <ExternalLink className="h-5 w-5" />

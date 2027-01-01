@@ -2,20 +2,14 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import Loading from "@/components/loading";
 import { useSession } from "next-auth/react";
-import AuthError from "@/components/authError";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import doubt from "@/public/doubt.png";
 import ConfettiBoom from "react-confetti-boom";
 import FloatingChat from "@/components/FloatingChat";
-import {
-  ArrowLeft,
-  ChevronDown,
-  ExternalLink,
-  Lightbulb,
-  Trophy,
-} from "lucide-react";
+import CatBox from "@/components/CatBox";
+import type { Cat } from "@/lib/cat";
+import PageMessage from "@/components/PageMessage";
+import { ChevronDown, Download, ExternalLink } from "lucide-react";
 
 // Fixed interface definitions
 interface Hint {
@@ -40,7 +34,6 @@ interface Questions {
   timeLimitUnit: "hours" | "days" | "weeks";
   expiryDate: string | Date | null;
   hints: Hint[];
-  uploadedBy: string;
   createdAt?: string;
 }
 
@@ -61,7 +54,6 @@ const initialQuestion: Questions = {
   timeLimitUnit: "days",
   expiryDate: null,
   hints: [],
-  uploadedBy: "",
 };
 
 const Page = ({ params }: { params: Promise<PageParams> }) => {
@@ -96,6 +88,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
   const lastSubmissionTime = useRef<number>(0);
   const lastSubmittedFlag = useRef<string>("");
   const submissionInProgress = useRef<boolean>(false);
+  const cat = useRef<Cat>(null);
   const abortController = useRef<AbortController | null>(null);
   // Post-solve timers (confetti, redirect); cleared on unmount so leaving the
   // page doesn't yank the user back to /problems later
@@ -303,7 +296,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
     }));
 
     // Show a notification
-    setMessage(`Chat hint used! ${points} points deducted.`);
+    setMessage(`Chat hint used, ${points} points deducted`);
     setTimeout(() => setMessage(null), 3000);
   };
 
@@ -470,6 +463,7 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
 
   const handleFlagChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFlag(e.target.value);
+    cat.current?.read(e.target);
     if (isIncorrect) {
       setIsIncorrect(false);
     }
@@ -502,11 +496,16 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
     fetchProblems();
   }, []);
 
+  useEffect(() => {
+    if (isCorrect) cat.current?.mood("happy");
+    else if (isIncorrect) cat.current?.mood("angry", 2500);
+  }, [isCorrect, isIncorrect]);
+
   const messageTone = useMemo(() => {
     if (!message) return "";
 
     if (message.includes("Right") || message.includes("Correct")) {
-      return "border-green-200 bg-green-50 text-green-800 dark:border-green-800/60 dark:bg-green-900/20 dark:text-green-200";
+      return "bg-green-100 text-green-950 dark:bg-green-900 dark:text-green-50";
     }
 
     if (
@@ -514,10 +513,10 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
       message.includes("Hint revealed") ||
       message.includes("Chat hint used")
     ) {
-      return "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800/60 dark:bg-orange-900/20 dark:text-orange-200";
+      return "bg-amber-100 text-amber-950 dark:bg-amber-900 dark:text-amber-50";
     }
 
-    return "border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-900/20 dark:text-red-200";
+    return "bg-red-100 text-red-950 dark:bg-red-900 dark:text-red-50";
   }, [message]);
 
   const isSubmissionLocked =
@@ -527,619 +526,257 @@ const Page = ({ params }: { params: Promise<PageParams> }) => {
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-white dark:bg-gray-950 text-black dark:text-white">
-        <div className="max-w-md w-full text-center rounded-2xl border border-red-200 dark:border-red-800/50 bg-red-50/60 dark:bg-red-900/10 p-8">
-          <h1 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-3">
-            Challenge unavailable
-          </h1>
-          <p className="text-gray-700 dark:text-gray-300 mb-6">{loadError}</p>
-          <Link
-            href="/problems"
-            className="inline-flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 px-5 py-2.5 text-white font-medium transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to problems
-          </Link>
-        </div>
-      </div>
+      <PageMessage title="This challenge can't be shown" text={loadError}>
+        <Link href="/problems" className="btn-primary">
+          See all challenges
+        </Link>
+      </PageMessage>
     );
   }
 
   // Allow viewing the problem without authentication
   // Authentication will be required only when submitting flags
 
-  // Show expired challenge page
   if (isExpired) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-white via-red-50/40 to-white dark:from-gray-950 dark:via-gray-900/40 dark:to-gray-950 text-black dark:text-white transition-colors duration-300 relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 right-[-10%] h-72 w-72 rounded-full bg-red-200/40 blur-3xl dark:bg-red-500/10" />
-        <div className="pointer-events-none absolute -bottom-24 left-[-10%] h-72 w-72 rounded-full bg-orange-200/30 blur-3xl dark:bg-orange-500/10" />
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-8 py-12 relative z-10">
-          <div className="flex flex-col gap-10 justify-center items-center text-center">
-            <div className="w-full max-w-2xl rounded-2xl border border-red-200/70 dark:border-red-800/50 bg-white/80 dark:bg-gray-900/70 backdrop-blur-xl p-6 sm:p-8 shadow-[0_24px_60px_-35px_rgba(15,23,42,0.7)]">
-              <h1 className="text-3xl sm:text-4xl font-bold text-red-600 dark:text-red-400 mb-4">
-                Challenge Expired
-              </h1>
-              <div className="bg-red-50/80 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-5">
-                <p className="text-lg text-red-800 dark:text-red-200 mb-2">
-                  This time-limited challenge has expired and is no longer
-                  available.
-                </p>
-                {problems.expiryDate && (
-                  <p className="text-sm text-red-600 dark:text-red-400">
-                    Expired on: {formatExpiryDate(problems.expiryDate)}
-                  </p>
-                )}
-              </div>
-            </div>
-            <Image
-              src={doubt}
-              alt="Challenge expired"
-              className="w-72 drop-shadow-xl"
-            />
-            <p className="w-full mx-auto text-center text-lg text-gray-800 dark:text-gray-300 transition-colors duration-300 max-w-2xl">
-              Don't worry! Check out other available{" "}
-              <Link
-                href="/problems"
-                className="text-rose-500 dark:text-red-400 hover:underline transition-colors duration-300"
-              >
-                challenges
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageMessage
+        title="This challenge has closed"
+        text={
+          problems.expiryDate
+            ? `It was open for a limited time and closed on ${formatExpiryDate(problems.expiryDate)}.`
+            : "It was open for a limited time."
+        }
+      >
+        <Link href="/problems" className="btn-primary">
+          See open challenges
+        </Link>
+      </PageMessage>
+    );
+  }
+
+  const toast = message && (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed right-4 top-20 z-50 max-w-xs rounded-md px-4 py-3 text-sm font-semibold shadow-md ${messageTone}`}
+    >
+      {message}
+    </div>
+  );
+
+  if (isDone && !isPracticeMode) {
+    return (
+      <>
+        {toast}
+        <PageMessage
+          raised
+          title={problems.title}
+          text={`You solved this ${problems.category} challenge. It is worth ${problems.points} points now, and you used ${usedHints.length} hint${usedHints.length === 1 ? "" : "s"}.`}
+        >
+          <Link href="/problems" className="btn-primary">
+            Pick another challenge
+          </Link>
+          <button type="button" onClick={enterPracticeMode} className="btn-quiet">
+            Solve it again
+          </button>
+          <Link href="/leaderboard" className="link px-2 py-2">
+            Leaderboard
+          </Link>
+          <p className="w-full text-sm text-gray-600 dark:text-gray-300">Solving it again is practice and won&apos;t change your score.</p>
+        </PageMessage>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-red-50/40 to-white dark:from-gray-950 dark:via-gray-900/40 dark:to-gray-950 text-black dark:text-white transition-colors duration-300 relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 right-[-8%] h-72 w-72 rounded-full bg-red-200/40 blur-3xl dark:bg-red-500/10" />
-      <div className="pointer-events-none absolute -bottom-24 left-[-8%] h-72 w-72 rounded-full bg-orange-200/30 blur-3xl dark:bg-orange-500/10" />
-      {message && (
-        <div className="fixed top-6 right-4 sm:right-6 z-50">
-          <div
-            role="status"
-            aria-live="polite"
-            className={`max-w-[320px] rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-md animate-in fade-in slide-in-from-top-2 ${messageTone}`}
-          >
-            <p className="text-sm font-semibold">{message}</p>
-          </div>
-        </div>
-      )}
+    <>
+      {toast}
       {isCorrect && !isDone && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <div className="w-full max-w-md rounded-3xl border border-green-200/80 dark:border-green-800/60 bg-white/95 dark:bg-gray-950/90 p-6 sm:p-8 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.8)]">
-            <div className="flex items-center justify-center h-14 w-14 rounded-full bg-green-500 text-white shadow-lg">
-              <Trophy className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2 className="mt-5 text-2xl font-bold text-gray-900 dark:text-white text-center">
-              Congratulations!
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="solved-title" className="w-full max-w-sm rounded-lg border-2 border-amber-400 bg-gray-950 p-8">
+            <h2 id="solved-title" className="text-4xl font-extrabold">
+              You stole the flag
             </h2>
-            <p className="mt-3 text-center text-gray-600 dark:text-gray-300">
-              {message || "Flag accepted. Great work!"}
-            </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
-              <Link
-                href="/problems"
-                className="inline-flex items-center gap-2 rounded-full bg-green-600 text-white px-5 py-2 text-sm font-semibold shadow-sm hover:bg-green-700 transition-colors"
-              >
-                Back to problems
-              </Link>
-            </div>
+            <p className="mt-2">{message || "That's the right flag."}</p>
+            <Link href="/problems" className="btn-primary mt-6">
+              Pick another challenge
+            </Link>
           </div>
         </div>
       )}
       {!isDone && (
-        <div className="fixed bottom-6 right-6 z-40">
-          <FloatingChat
-            userId={session?.user?.id || ""}
-            challengeId={unwrappedParams.id}
-            onPointsDeducted={handleChatPointsDeducted}
-          />
+        <FloatingChat
+          userId={session?.user?.id || ""}
+          challengeId={unwrappedParams.id}
+          onPointsDeducted={handleChatPointsDeducted}
+        />
+      )}
+      <div className="grid lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-7 px-[clamp(1rem,3vw,3rem)] pb-12 pt-3 lg:pt-6">
+          <Link href="/problems" className="inline-flex min-h-11 items-center self-start font-bold text-amber-400 underline-offset-[5px] hover:underline">
+            All challenges
+          </Link>
+      {isPracticeMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-amber-400 p-4 text-gray-950">
+          <p>
+            <span className="font-semibold">Practice mode.</span> We check your flag, but your score won&apos;t change.
+          </p>
+          <button type="button" onClick={exitPracticeMode} className="btn-dark">
+            Leave practice
+          </button>
         </div>
       )}
-      {isDone && !isPracticeMode ? (
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-8 py-12 relative z-10">
-          <div className="relative overflow-hidden rounded-[2.75rem] border border-emerald-200/70 dark:border-emerald-800/50 bg-gradient-to-br from-white/95 via-emerald-50/60 to-sky-50/60 dark:from-gray-950/90 dark:via-emerald-950/30 dark:to-gray-950/80 p-8 sm:p-12 shadow-[0_35px_90px_-55px_rgba(15,23,42,0.8)]">
-            <div className="pointer-events-none absolute -top-24 right-[-10%] h-64 w-64 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/10" />
-            <div className="pointer-events-none absolute -bottom-24 left-[-10%] h-64 w-64 rounded-full bg-sky-200/40 blur-3xl dark:bg-sky-500/10" />
-            <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:items-start">
-              <div className="flex flex-col gap-6 lg:pr-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg">
-                    <Trophy className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <span className="rounded-full border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-900/30 px-4 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-200">
-                    Challenge Completed
-                  </span>
-                </div>
-                <div>
-                  <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
-                    {problems.title}
-                  </h1>
-                  <p className="mt-3 text-base sm:text-lg text-gray-700 dark:text-gray-300 max-w-xl">
-                    You already solved this challenge. Pick a new one and keep
-                    the momentum going.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-emerald-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 p-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                      Points Earned
-                    </p>
-                    <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
-                      {problems.points}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-emerald-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 p-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                      Category
-                    </p>
-                    <p className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
-                      {problems.category}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-emerald-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 p-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                      Hints Used
-                    </p>
-                    <p className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
-                      {usedHints.length}
-                    </p>
-                  </div>
-                </div>
-                {problems.expiryDate && (
-                  <div className="rounded-2xl border border-yellow-200/70 dark:border-yellow-800/60 bg-yellow-50/80 dark:bg-yellow-900/20 p-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-yellow-700 dark:text-yellow-200">
-                      Time Limited
-                    </p>
-                    <p className="mt-2 text-sm font-semibold text-yellow-800 dark:text-yellow-200">
-                      Expired on: {formatExpiryDate(problems.expiryDate)}
-                    </p>
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={enterPracticeMode}
-                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-5 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-white/90 dark:hover:bg-gray-900 transition-colors"
-                  >
-                    Redo challenge
-                  </button>
-                  <Link
-                    href="/problems"
-                    className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white px-5 py-2 text-sm font-semibold shadow-sm hover:bg-emerald-700 transition-colors"
-                  >
-                    Back to problems
-                  </Link>
-                  <Link
-                    href="/leaderboard"
-                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-5 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-white/90 dark:hover:bg-gray-900 transition-colors"
-                  >
-                    View leaderboard
-                  </Link>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Redo opens practice mode. Your score stays locked.
-                </p>
-              </div>
-              <div className="relative lg:mt-1">
-                <div className="absolute -inset-6 rounded-[2.5rem] bg-emerald-200/30 blur-3xl dark:bg-emerald-500/10" />
-                <div className="relative rounded-[2rem] border border-emerald-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/70 p-6 shadow-[0_25px_60px_-40px_rgba(15,23,42,0.7)]">
-                  <Image
-                    src={doubt}
-                    alt="Challenge completed"
-                    className="w-full max-w-sm mx-auto drop-shadow-xl"
-                  />
-                  <p className="mt-4 text-center text-sm text-gray-600 dark:text-gray-300">
-                    Ready for another challenge? Explore the problem list and
-                    push your score higher.
-                  </p>
-                </div>
-              </div>
-            </div>
+
+          <h1 className="title max-w-3xl break-words">{problems.title}</h1>
+          <div>
+            <p className="text-lg text-gray-300">
+              <b className="text-4xl font-extrabold tracking-[-0.03em] text-amber-400">{problems.points}</b> {Number(problems.points) === 1 ? "point" : "points"}, solved by {solveCount}{" "}
+              {solveCount === 1 ? "person" : "people"}, {problems.category}
+            </p>
+            {problems.expiryDate && <p className="mt-1 font-semibold">Closes on {formatExpiryDate(problems.expiryDate)}</p>}
           </div>
-        </div>
-      ) : (
-        <div className="max-w-screen-2xl mx-auto px-4 sm:px-8 lg:px-12 py-10 relative z-10">
-          <div className="relative overflow-hidden rounded-[2.75rem] border border-red-100/70 dark:border-white/10 bg-gradient-to-br from-white/95 via-red-50/80 to-orange-50/70 dark:from-gray-950/90 dark:via-gray-900/80 dark:to-gray-950/80 p-6 sm:p-10 shadow-[0_35px_90px_-55px_rgba(15,23,42,0.8)]">
-            <div className="pointer-events-none absolute -top-24 right-[-10%] h-56 w-56 rounded-full bg-red-400/30 blur-3xl dark:bg-red-500/10" />
-            <div className="pointer-events-none absolute -bottom-24 left-[-10%] h-56 w-56 rounded-full bg-orange-300/30 blur-3xl dark:bg-orange-500/10" />
-            <div className="relative z-10 flex flex-col gap-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <Link
-                  href="/problems"
-                  className="inline-flex items-center gap-2 rounded-full border border-red-200/70 dark:border-white/10 bg-white/70 dark:bg-gray-900/60 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 shadow-sm hover:bg-white/90 dark:hover:bg-gray-900 transition-colors"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back to problems
-                </Link>
-                <div className="flex items-center gap-3 rounded-full border border-red-200/60 dark:border-white/10 bg-white/70 dark:bg-gray-900/60 px-4 py-2 shadow-sm">
-                  <span className="text-xs uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">Points</span>
-                  <span className="text-lg font-bold text-red-500">{problems.points}</span>
-                </div>
-                <div className="flex items-center gap-3 rounded-full border border-red-200/60 dark:border-white/10 bg-white/70 dark:bg-gray-900/60 px-4 py-2 shadow-sm">
-                  <span className="text-xs uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400">Solves</span>
-                  <span className="text-lg font-bold text-gray-800 dark:text-gray-200">{solveCount}</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
-                    {problems.title}
-                  </h1>
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-red-500/90 text-white px-4 py-1 text-xs font-semibold uppercase tracking-wide">
-                      {problems.category}
-                    </span>
-                    {problems.expiryDate && (
-                      <span className="rounded-full border border-yellow-200/70 dark:border-yellow-800/60 bg-yellow-50/80 dark:bg-yellow-900/30 px-3 py-1 text-xs font-semibold text-yellow-700 dark:text-yellow-200">
-                        Time-limited
-                      </span>
-                    )}
-                    {isCorrect && (
-                      <span className="rounded-full border border-green-200/70 dark:border-green-800/60 bg-green-50/80 dark:bg-green-900/30 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-200">
-                        Solved
-                      </span>
-                    )}
-                    {isPracticeMode && (
-                      <span className="rounded-full border border-emerald-200/70 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-900/30 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
-                        Practice mode
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {timeRemaining && timeRemaining > 0 && !isExpired && (
-                    <div className="rounded-2xl border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-4 py-3 shadow-sm">
-                      <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                        Time Remaining
-                      </p>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white mt-1">
-                        {formatTimeRemaining(timeRemaining)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {isPracticeMode && (
-            <div className="mt-6 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-900/20 p-4 sm:p-5 shadow-sm backdrop-blur-xl">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-                    Practice mode is on
-                  </p>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300">
-                    Submissions are checked, but your score will not change.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={exitPracticeMode}
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-4 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-white/90 dark:hover:bg-gray-900 transition-colors"
-                >
-                  Exit practice
-                </button>
-              </div>
-            </div>
-          )}
-
-          {(problems.expiryDate || chatHintStats.totalHintsUsed > 0) && (
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {problems.expiryDate && (
-                <div className="rounded-2xl bg-yellow-50/80 dark:bg-yellow-900/20 border border-yellow-200/70 dark:border-yellow-800/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                    <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-                      Time-Limited Challenge
-                    </p>
-                  </div>
-                  <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-                    Expires on: {formatExpiryDate(problems.expiryDate)}
-                  </p>
-                </div>
-              )}
-
-              {chatHintStats.totalHintsUsed > 0 && (
-                <div className="rounded-2xl bg-orange-50/80 dark:bg-orange-900/20 border border-orange-200/70 dark:border-orange-800/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 text-orange-600 dark:text-orange-400"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      <div>
-                        <p className="text-sm font-semibold text-orange-800 dark:text-orange-200">
-                          Chat Assistant Usage
-                        </p>
-                        <p className="text-xs text-orange-700 dark:text-orange-300">
-                          {chatHintStats.totalHintsUsed} chat hint{chatHintStats.totalHintsUsed !== 1 ? "s" : ""} requested
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-red-600 dark:text-red-400">
-                        -{chatHintStats.totalPointsDeducted}
-                      </p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">points deducted</p>
-                    </div>
-                  </div>
-                </div>
+          <section>
+            <h2 className="sr-only">Description</h2>
+            <p className="max-w-prose whitespace-pre-line break-words text-lg leading-relaxed">{problems.description}</p>
+            <div className="mt-6">
+              {problems.challengeType === "file" && problems.challengeFile ? (
+                <a href={problems.challengeFile} target="_blank" rel="noopener noreferrer" className="btn-quiet">
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download the file
+                </a>
+              ) : problems.link ? (
+                isValidUrl(problems.link) ? (
+                  <a href={problems.link} target="_blank" rel="noopener noreferrer" className="btn-quiet">
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    Open the challenge
+                  </a>
+                ) : (
+                  <p className="break-all">Resource: {problems.link}</p>
+                )
+              ) : (
+                <p className="text-gray-600 dark:text-gray-300">There is no file or link for this one. Everything you need is above.</p>
               )}
             </div>
-          )}
+          </section>
 
-          <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6">
-            <div className="flex flex-col gap-6">
-              <div className="rounded-2xl border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 backdrop-blur-xl p-6 shadow-lg transition-colors duration-300">
-                <p className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 transition-colors duration-300">
-                  Description
-                </p>
-                <p className="text-gray-800 dark:text-gray-300 transition-colors duration-300 mt-3">
-                  {problems.description}
-                </p>
-              </div>
+          {(hintCount > 0 || chatHintStats.totalHintsUsed > 0) && (
+          <section>
+            <button
+              type="button"
+              onClick={toggleHints}
+              disabled={hintLoading}
+              aria-expanded={showHint}
+              aria-controls="hints-panel"
+              className="flex min-h-11 items-center gap-2 text-xl font-semibold hover:text-red-700 disabled:cursor-not-allowed dark:hover:text-red-400"
+            >
+              <ChevronDown className={`h-5 w-5 transition-transform ${showHint ? "" : "-rotate-90"}`} aria-hidden="true" />
+              {hintLoading ? "Loading hints" : `Hints (${hintCount})`}
+            </button>
+            {chatHintStats.totalHintsUsed > 0 && (
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                You also asked the chat for {chatHintStats.totalHintsUsed} hint{chatHintStats.totalHintsUsed !== 1 ? "s" : ""}, costing{" "}
+                {chatHintStats.totalPointsDeducted} points.
+              </p>
+            )}
 
-              <div className="rounded-2xl border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 backdrop-blur-xl p-6 shadow-lg transition-colors duration-300">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <p className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-gray-100 transition-colors duration-300">
-                    Given Resources
+            {showHint && (
+              <div id="hints-panel" className="mt-3" aria-busy={hintLoading}>
+                {availableHints.length > 0 ? (
+                  <ul className="space-y-2">
+                    {availableHints.map((hint: Hint, index: number) => {
+                      const hintIdx = hint.index !== undefined ? hint.index : index;
+                      const isUsed = usedHints.includes(hintIdx);
+                      const hintKey = hintIdx >= 0 ? hintIdx : index;
+                      const cost = Number(hint.pointsDeduction) > 0 ? `costs ${hint.pointsDeduction} points` : "free";
+                      return (
+                        <li key={hintKey} className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+                          <div className="min-w-0 flex-1 basis-56">
+                            <p className="font-semibold">
+                              Hint {hintKey + 1}
+                              {!isUsed && <span className="font-normal text-gray-600 dark:text-gray-300">, {cost}</span>}
+                            </p>
+                            {isUsed ? (
+                              <p className="mt-1 break-words">{hint.text}</p>
+                            ) : (
+                              isPracticeMode && <p className="mt-1 text-gray-600 dark:text-gray-300">Locked in practice mode.</p>
+                            )}
+                          </div>
+                          {!isUsed && !isPracticeMode && (
+                            <button onClick={() => requestHint(hintIdx)} disabled={hintLoading} className="btn-quiet">
+                              Show hint {hintKey + 1}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-300">
+                    {hintLoading ? "Loading hints" : "This challenge has no hints."}
                   </p>
-                  {problems.challengeType === 'file' && problems.challengeFile ? (
-                    <a
-                      href={problems.challengeFile}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-purple-500/90 text-white px-4 py-2 text-sm font-semibold shadow-sm hover:bg-purple-600 transition-colors"
-                      aria-label={`Download Challenge File: ${problems.challengeFile.split('/').pop()}`}
-                    >
-                      Download File
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  ) : problems.link ? (
-                    isValidUrl(problems.link) ? (
-                      <a
-                        href={problems.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-red-500/90 text-white px-4 py-2 text-sm font-semibold shadow-sm hover:bg-red-600 transition-colors"
-                        aria-label={`Start Challenge: ${problems.link}`}
-                      >
-                        Start Challenge
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <div
-                        className="inline-flex items-center gap-2 rounded-full border border-gray-200 dark:border-white/10 bg-gray-100/80 dark:bg-gray-900/60 px-4 py-2 text-sm font-semibold text-gray-500 dark:text-gray-400"
-                        title={problems.link}
-                      >
-                        Resource Available
-                        <ExternalLink className="h-4 w-4" />
-                      </div>
-                    )
-                  ) : (
-                    <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-                      No resources provided
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-rose-200/70 dark:border-rose-800/50 bg-rose-50/70 dark:bg-rose-900/15 backdrop-blur-xl p-6 shadow-lg transition-colors duration-300">
-                <button
-                  type="button"
-                  onClick={toggleHints}
-                  disabled={hintLoading}
-                  aria-expanded={showHint}
-                  aria-controls="hints-panel"
-                  className={`w-full flex items-center justify-between gap-4 rounded-2xl px-2 py-1 text-left transition-colors duration-300 ${hintLoading ? "cursor-not-allowed opacity-80" : "hover:bg-white/50 dark:hover:bg-white/5"}`}
-                >
-                  <span className="flex items-center gap-2 text-lg font-semibold text-rose-800 dark:text-rose-200">
-                    <Lightbulb
-                      className="h-5 w-5 text-rose-600 dark:text-rose-300"
-                      aria-hidden="true"
-                    />
-                    <span>Available Hints</span>
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span
-                      className={`text-sm sm:text-md px-4 py-2 shadow-sm text-center bg-red-500/90 dark:bg-red-500 rounded-full text-white font-bold transition-colors duration-300 ${hintLoading ? "animate-pulse" : ""}`}
-                    >
-                      {hintLoading ? "Loading..." : hintCount}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-rose-600 dark:text-rose-300 transition-transform duration-300 ${showHint ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-
-                {/* Hints section */}
-                {showHint && (
-                  <div
-                    id="hints-panel"
-                    className="mt-4 bg-white/70 dark:bg-gray-900/40 border border-rose-200 dark:border-rose-800 rounded-2xl p-4"
-                    aria-busy={hintLoading}
-                  >
-                    {availableHints.length > 0 ? (
-                      <div className="space-y-3">
-                        {availableHints.map((hint: Hint, index: number) => {
-                          const hintIdx =
-                            hint.index !== undefined ? hint.index : index;
-                          const isUsed = usedHints.includes(hintIdx);
-                          const displayHintIndex =
-                            hintIdx >= 0 ? hintIdx + 1 : index + 1;
-                          const hintKey = hintIdx >= 0 ? hintIdx : index;
-                          return (
-                            <div
-                              key={hintKey}
-                              className="bg-white/90 dark:bg-gray-800 border border-rose-200 dark:border-rose-700 rounded-2xl p-4 shadow-sm"
-                            >
-                              <div className="flex justify-between items-start gap-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <span className="font-medium text-rose-800 dark:text-rose-200">
-                                      Hint {displayHintIndex}
-                                    </span>
-                                    {Number(hint.pointsDeduction) > 0 && (
-                                        <div className="bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 px-2 py-1 rounded-full text-xs font-medium">
-                                          -{hint.pointsDeduction} pts
-                                        </div>
-                                      )}
-                                  </div>
-                                  {isUsed ? (
-                                    <p className="text-rose-700 dark:text-rose-300">
-                                      {hint.text}
-                                    </p>
-                                  ) : (
-                                    <p className="text-gray-600 dark:text-gray-400 italic">
-                                      {isPracticeMode
-                                        ? "Hints are locked in practice mode."
-                                        : 'Click "Use Hint" to reveal this hint'}
-                                    </p>
-                                  )}
-                                </div>
-                                <div>
-                                  {!isUsed && !isPracticeMode && (
-                                    <button
-                                      onClick={() => requestHint(hintIdx)}
-                                      disabled={hintLoading}
-                                      className="bg-rose-500 hover:bg-rose-600 text-white px-4 py-1 rounded-full text-sm font-medium transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                      {hintLoading ? "..." : "Use Hint"}
-                                    </button>
-                                  )}
-                                  {!isUsed && isPracticeMode && (
-                                    <span className="text-xs font-medium text-rose-600 dark:text-rose-300">
-                                      Locked
-                                    </span>
-                                  )}
-                                  {isUsed && (
-                                    <span className="text-green-600 dark:text-green-400 text-sm font-medium">
-                                      Used
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="text-rose-700 dark:text-rose-300">
-                        {hintLoading
-                          ? "Loading hints..."
-                          : "No hints available for this challenge."}
-                      </p>
-                    )}
-                  </div>
                 )}
               </div>
-            </div>
-
-            <div className="flex flex-col gap-6">
-              <div
-                className={`border rounded-2xl p-6 flex flex-col justify-start gap-4 bg-white/80 dark:bg-gray-900/70 backdrop-blur-xl shadow-lg transition-colors duration-300 ${isCorrect
-                  ? "border-green-200/80 dark:border-green-800/60 bg-green-50/40 dark:bg-green-900/10"
-                  : "border-gray-200/70 dark:border-white/10"
-                  }`}
-                aria-busy={submitting}
-              >
-                <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">Submit Flag</p>
-                <input
-                  type="text"
-                  className={`py-2.5 px-4 block w-full border rounded-full text-base sm:text-lg bg-white/90 dark:bg-gray-900 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-red-400 dark:focus:ring-red-400 transition-colors duration-300 shadow-sm ${isSubmissionLocked
-                    ? "border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900/60"
-                    : isIncorrect
-                      ? "border-red-500 dark:border-red-600"
-                      : "border-gray-300 dark:border-gray-700"
-                    }`}
-                  placeholder="Flag here!"
-                  aria-label="Flag"
-                  value={flag}
-                  onChange={handleFlagChange}
-                  onKeyPress={handleKeyPress}
-                  disabled={isSubmissionLocked}
-                  maxLength={100}
-                />
-                <button
-                  className={`w-full sm:w-[180px] border rounded-full px-4 py-2 text-white shadow-sm transition-colors duration-300 ${isSubmissionLocked
-                    ? "bg-gray-400 border-gray-400 cursor-not-allowed"
+            )}
+          </section>
+          )}
+          <section aria-busy={submitting}>
+            <label htmlFor="flag" className="block text-3xl font-extrabold tracking-[-0.03em]">
+              Your flag
+            </label>
+            <div className={`prompt ${isIncorrect ? "border-red-400" : ""}`}>
+              <input
+                id="flag"
+                type="text"
+                className="h-[4.4rem] font-mono text-xl placeholder:text-gray-400 disabled:opacity-60 sm:text-2xl"
+                placeholder="flag{...}"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-invalid={isIncorrect}
+                value={flag}
+                onChange={handleFlagChange}
+                onKeyDown={handleKeyPress}
+                disabled={isSubmissionLocked}
+                maxLength={100}
+              />
+              <button className="btn self-stretch rounded-none text-amber-400 hover:bg-amber-400 hover:text-gray-950" onClick={handleSubmit} disabled={isSubmissionLocked}>
+                {submitting
+                  ? "Checking"
+                  : isCorrect && !isPracticeMode
+                    ? "Solved"
                     : sessionStatus === "unauthenticated"
-                      ? "bg-blue-500/90 dark:bg-blue-500 border-blue-500/70 dark:border-blue-600 hover:bg-blue-700 dark:hover:bg-blue-700"
-                      : "bg-red-500/90 dark:bg-red-500 border-red-500/70 dark:border-red-600 hover:bg-red-700 dark:hover:bg-red-700"
-                    } ${submitting ? "animate-pulse" : ""}`}
-                  onClick={handleSubmit}
-                  disabled={isSubmissionLocked}
-                >
-                  {submitting
-                    ? "Submitting..."
-                    : isExpired
-                      ? "Expired"
-                      : isCorrect && !isPracticeMode
-                        ? "Solved!"
-                        : sessionStatus === "unauthenticated"
-                          ? "Login to Submit"
-                          : isPracticeMode
-                            ? "Submit (Practice)"
-                            : "Submit"}
-                </button>
-
-                {/* Time remaining display */}
-                {timeRemaining && timeRemaining > 0 && !isExpired && (
-                  <div className="text-center">
-                    <div
-                      className={`inline-block px-4 py-2 rounded-full font-semibold shadow-sm ${timeRemaining < 3600000 // Less than 1 hour
-                        ? "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800"
-                        : timeRemaining < 86400000 // Less than 1 day
-                          ? "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800"
-                          : "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800"
-                        }`}
-                    >
-                      Time Remaining: {formatTimeRemaining(timeRemaining)}
-                    </div>
-                  </div>
-                )}
-
-                {showConfetti && (
-                  <ConfettiBoom
-                    colors={[
-                      "#FF6347",
-                      "#FFD700",
-                      "#00FF00",
-                      "#1E90FF",
-                      "#FF69B4",
-                    ]}
-                    particleCount={100}
-                    shapeSize={30}
-                    deg={270}
-                    effectCount={Infinity}
-                    effectInterval={3000}
-                    spreadDeg={60}
-                    x={0.5}
-                    y={0.5}
-                    launchSpeed={1}
-                  />
-                )}
-              </div>
+                      ? "Sign in to submit"
+                      : isPracticeMode
+                        ? "Check flag"
+                        : "Submit flag"}
+</button>
             </div>
-          </div>
-        </div>
+            <p role="status" className="mt-2 min-h-6 font-semibold text-red-400">{isIncorrect && "Not this one. Check it and try again."}</p>
+          {timeRemaining !== null && timeRemaining > 0 && (
+            <p className="mt-1">
+              <span className="font-semibold tabular-nums">{formatTimeRemaining(timeRemaining)}</span> left
+            </p>
+          )}
 
-      )}
-    </div>
+          {showConfetti && (
+            <ConfettiBoom
+              colors={["#ee4b36", "#feb201", "#f6efe1"]}
+              particleCount={100}
+              shapeSize={30}
+              deg={270}
+              effectCount={Infinity}
+              effectInterval={3000}
+              spreadDeg={60}
+              x={0.5}
+              y={0.5}
+              launchSpeed={1}
+            />
+          )}
+          </section>
+        </div>
+        <CatBox ref={cat} className="cat-side h-[38svh] min-h-64 max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]" />
+      </div>
+    </>
   );
 };
 

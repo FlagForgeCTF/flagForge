@@ -1,5 +1,6 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -404,12 +405,11 @@ const AssignBadgePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-rose-100 dark:from-gray-900 dark:to-gray-800 p-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+    <div>
+      <Masthead>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold text-rose-500 dark:text-rose-400 mb-2">
+            <h1 className="text-4xl font-extrabold">
               Badge Management
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
@@ -419,26 +419,27 @@ const AssignBadgePage: React.FC = () => {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => router.push('/roles/developers/admins/badge-templates')}
-              className="bg-purple-500 hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2"
+              className="btn-quiet"
             >
               <Award className="w-4 h-4" />
               <span>Manage Templates</span>
             </button>
             <button
               onClick={() => router.push('/roles/developers/admins/uploads')}
-              className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+              className="btn-quiet"
             >
               Upload Challenge
             </button>
             <button
               onClick={handleLogout}
-              className="bg-gray-500 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+              className="btn-quiet"
             >
               Logout
             </button>
           </div>
         </div>
-
+      </Masthead>
+      <div className="wrap py-10">
         {/* Messages */}
         {error && (
           <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center">
@@ -465,17 +466,17 @@ const AssignBadgePage: React.FC = () => {
           </div>
         )}
 
-        <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6 sm:p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8">
           {/* Search */}
           <div className="mb-8">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search users by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
+                className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-red-500 dark:focus:border-red-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
               />
             </div>
             {filteredUsers.length !== users.length && (
@@ -492,7 +493,7 @@ const AssignBadgePage: React.FC = () => {
                 <div key={user._id} className="border border-gray-200 dark:border-gray-600 rounded-xl p-6 hover:bg-gray-50 dark:hover:bg-gray-700 transition duration-200">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-rose-600 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                      <div className="w-12 h-12 rounded-md flex items-center justify-center text-white font-bold text-lg flex-shrink-0 bg-red-600">
                         {user.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -502,7 +503,7 @@ const AssignBadgePage: React.FC = () => {
                         <p className="text-gray-600 dark:text-gray-400 text-sm truncate">
                           {user.email}
                         </p>
-                        <p className="text-gray-500 dark:text-gray-500 text-sm">
+                        <p className="text-gray-500 dark:text-gray-400 text-sm">
                           Score: {user.totalScore.toLocaleString()} points
                         </p>
                       </div>
@@ -517,7 +518,7 @@ const AssignBadgePage: React.FC = () => {
                               key={index}
                               className="group relative flex-shrink-0"
                             >
-                              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white dark:border-gray-800 shadow-lg">
+                              <div className="w-12 h-12 rounded-md overflow-hidden border-2 border-gray-200 dark:border-gray-800">
                                 <Image
                                   src={badge.icon}
                                   alt={badge.name}
@@ -530,13 +531,13 @@ const AssignBadgePage: React.FC = () => {
                                 />
                               </div>
                               {/* Tooltip */}
-                              <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-black text-white text-xs rounded-lg px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                              <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs rounded-lg px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
                                 {badge.name}
                               </div>
                               {/* Remove button */}
                               <button
                                 onClick={() => removeBadge(user._id, badge._id!, badge.name)}
-                                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                                className="absolute -top-1 -right-1 bg-red-600 text-white rounded-md w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-700"
                                 title="Remove badge"
                               >
                                 <X className="w-3 h-3" />
@@ -549,7 +550,7 @@ const AssignBadgePage: React.FC = () => {
                       <div className="flex gap-2">
                         <button
                           onClick={() => toggleShowUserBadges(user._id)}
-                          className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2"
+                          className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-4 py-2 rounded-lg font-semibold transition duration-200 flex items-center space-x-2"
                           disabled={loadingUserBadges[user._id]}
                         >
                           {showBadgesForUser[user._id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -558,7 +559,7 @@ const AssignBadgePage: React.FC = () => {
                         
                         <button
                           onClick={() => openBadgeModal(user)}
-                          className="bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2"
+                          className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-4 py-2 rounded-lg font-semibold transition duration-200 flex items-center space-x-2"
                         >
                           <Award className="w-4 h-4" />
                           <span>Assign Badge</span>
@@ -587,7 +588,7 @@ const AssignBadgePage: React.FC = () => {
                               className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 flex items-center justify-between"
                             >
                               <div className="flex items-center space-x-4">
-                                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-gray-200 dark:border-gray-600 flex-shrink-0">
+                                <div className="w-10 h-10 rounded-md overflow-hidden border-2 border-gray-200 dark:border-gray-600 flex-shrink-0">
                                   {assignment.badgeIcon ? (
                                     <Image
                                       src={assignment.badgeIcon}
@@ -600,7 +601,7 @@ const AssignBadgePage: React.FC = () => {
                                       }}
                                     />
                                   ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                                    <div className="w-full h-full flex items-center justify-center bg-gray-600">
                                       <Award className="w-5 h-5 text-white" />
                                     </div>
                                   )}
@@ -614,7 +615,7 @@ const AssignBadgePage: React.FC = () => {
                                       {assignment.badgeDescription}
                                     </p>
                                   )}
-                                  <div className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                     <span>Assigned by: {assignment.assignedBy}</span>
                                     <span className="mx-2">•</span>
                                     <span>On: {formatDate(assignment.assignedAt)}</span>
@@ -629,11 +630,11 @@ const AssignBadgePage: React.FC = () => {
                               <button
                                 onClick={() => removeAssignedBadge(assignment._id, assignment.badgeName, user._id)}
                                 disabled={removingBadge === assignment._id}
-                                className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white p-2 rounded-lg transition duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 text-white p-2 rounded-lg transition duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                                 title="Remove assignment"
                               >
                                 {removingBadge === assignment._id ? (
-                                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                  <div className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-md animate-spin"></div>
                                 ) : (
                                   <Trash2 className="w-4 h-4" />
                                 )}
@@ -655,7 +656,7 @@ const AssignBadgePage: React.FC = () => {
               ))
             ) : (
               <div className="text-center py-16">
-                <Users className="w-16 h-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+                <Users className="w-16 h-16 text-gray-400 dark:text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                   No Users Found
                 </h3>
@@ -670,11 +671,11 @@ const AssignBadgePage: React.FC = () => {
         {/* Badge Assignment Modal */}
         {showBadgeModal && selectedUser && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center space-x-3">
-                    <Award className="w-8 h-8 text-rose-500 dark:text-rose-400" />
+                    <Award className="w-8 h-8 text-red-500 dark:text-red-400" />
                     <div>
                       <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                         Assign Badge
@@ -707,9 +708,9 @@ const AssignBadgePage: React.FC = () => {
                           <button
                             key={template._id}
                             onClick={() => handleBadgeTemplateSelect(template)}
-                            className={`p-4 border-2 rounded-xl text-left transition-all ${
+                            className={`p-4 border-2 rounded-xl text-left transition-colors ${
                               selectedBadgeTemplate?._id === template._id
-                                ? 'border-rose-500 bg-rose-50 dark:bg-rose-900/20'
+                                ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                                 : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                             }`}
                           >
@@ -749,7 +750,7 @@ const AssignBadgePage: React.FC = () => {
                       </p>
                       <button
                         onClick={() => router.push('/roles/developers/admins/badge-templates')}
-                        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+                        className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-4 py-2 rounded-lg font-semibold transition duration-200"
                       >
                         Create Badge Templates
                       </button>
@@ -762,18 +763,18 @@ const AssignBadgePage: React.FC = () => {
                   <button
                     onClick={closeBadgeModal}
                     disabled={isSubmitting}
-                    className="px-6 py-2 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-2 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-semibold transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleAssignBadge}
                     disabled={isSubmitting || !selectedBadgeTemplate}
-                    className="px-6 py-2 bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white rounded-lg font-medium transition duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-gray-950 rounded-lg font-semibold transition duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-full animate-spin"></div>
                         <span>Assigning...</span>
                       </>
                     ) : (

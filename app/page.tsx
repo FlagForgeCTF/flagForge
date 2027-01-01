@@ -73,9 +73,7 @@ export default function Home() {
         <JsonLd data={websiteData} />
         <JsonLd data={faqData} />
         <JsonLd data={breadcrumbData} />
-        <main>
-          <Hero />
-        </main>
+        <Hero />
       </>
     );
   }

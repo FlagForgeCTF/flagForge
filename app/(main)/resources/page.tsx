@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
-import { Search, ChevronDown, BookOpen } from "lucide-react";
+import Masthead from "@/components/Masthead";
+import React, { useState, useEffect } from "react";
+import { ChevronDown } from "lucide-react";
 import Loading from "@/components/loading";
 import { Resource } from "@/models/Resource";
 import ResourceCard from "@/components/ResourceCard";
@@ -25,7 +26,7 @@ const ResourcesPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState<string>("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+  const [closedCategories, setClosedCategories] = useState<Set<string>>(
     new Set()
   );
   const [resourcesByCategory, setResourcesByCategory] = useState<
@@ -95,7 +96,7 @@ const ResourcesPage: React.FC = () => {
   };
 
   const toggleCategory = (category: string) => {
-    setExpandedCategories((prev) => {
+    setClosedCategories((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(category)) {
         newSet.delete(category);
@@ -104,14 +105,6 @@ const ResourcesPage: React.FC = () => {
       }
       return newSet;
     });
-  };
-
-  const handleResourceClick = (resource: Resource) => {
-    window.open(
-      resource.resourceLink,
-      "_blank",
-      "noopener,noreferrer,nofollow"
-    );
   };
 
   const filteredCategories = Object.keys(resourcesByCategory).filter(
@@ -129,175 +122,79 @@ const ResourcesPage: React.FC = () => {
     }
   );
 
-  const totalResources = useMemo(
-    () =>
-      Object.values(resourcesByCategory).reduce(
-        (sum, list) => sum + list.length,
-        0
-      ),
-    [resourcesByCategory]
-  );
-
-  const totalCategories = useMemo(
-    () => Object.keys(resourcesByCategory).length,
-    [resourcesByCategory]
-  );
-
-  if (loading && totalResources === 0) {
-    return (
-      <>
-        <h1 className="sr-only">Learning Resources</h1>
-        <h2 className="sr-only">Resources Library</h2>
-        <h3 className="sr-only">
-          Explore our curated collection of learning materials organized by
-          category.
-        </h3>
-        <h4 className="sr-only">Resource Categories</h4>
-        <Loading />
-      </>
-    );
-  }
+  if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen transform-gpu bg-gradient-to-b from-white via-rose-50/30 to-white dark:from-gray-950 dark:via-gray-900/30 dark:to-gray-950">
-      <div className="mx-auto max-w-7xl px-4 py-10 space-y-8">
-        <div className="rounded-3xl border border-red-100/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 backdrop-blur-xl px-6 py-6 shadow-[0_18px_45px_-35px_rgba(15,23,42,0.6)]">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.35em] text-gray-500 dark:text-gray-400">
-                Resources Library
-              </h2>
-              <h1 className="mt-2 text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-                Learning Resources
-              </h1>
-              <h3 className="mt-2 text-base text-gray-600 dark:text-gray-300 max-w-2xl">
-                Explore our curated collection of learning materials organized by
-                category.
-              </h3>
-            </div>
-            <div className="flex flex-wrap gap-3 text-sm font-semibold text-gray-600 dark:text-gray-300">
-              <h4 className="rounded-full border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-4 py-2">
-                {totalResources} resources
-              </h4>
-              <h4 className="rounded-full border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 px-4 py-2">
-                {totalCategories} categories
-              </h4>
-            </div>
-          </div>
+    <>
+    <Masthead cat>
+      <h1 className="title">Resources</h1>
+      <p className="mt-3 text-lg text-gray-600 dark:text-gray-300">Tools, writeups and reading we recommend, by topic.</p>
+
+      <input
+        type="search"
+        aria-label="Search resources"
+        placeholder="Search resources"
+        value={searchTerm}
+        onChange={handleSearch}
+        className="field mt-6 max-w-xl"
+      />
+      <p role="status" className="mt-2 min-h-5 text-sm text-gray-600 dark:text-gray-300">
+        {isSearching && "Searching"}
+      </p>
+    </Masthead>
+    <div className="wrap py-12 lg:py-16">
+      {error ? (
+        <p role="alert" className="mt-4">
+          The resources didn&apos;t load. Refresh the page to try again.
+        </p>
+      ) : filteredCategories.length > 0 ? (
+        <div className="mt-4 space-y-3">
+          {filteredCategories.map((category) => {
+            const categoryResources = resourcesByCategory[category].filter(
+              (resource) =>
+                !searchTerm ||
+                resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                resource.description?.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            if (categoryResources.length === 0) return null;
+            // A search opens every group that has a match
+            const isExpanded = searchTerm !== "" || !closedCategories.has(category);
+            return (
+              <section key={category} className="panel">
+                <h2>
+                  <button
+                    onClick={() => toggleCategory(category)}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-lg px-5 py-3 text-left text-lg font-semibold transition-colors hover:bg-gray-200 dark:hover:bg-gray-800"
+                    aria-expanded={isExpanded}
+                  >
+                    <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isExpanded ? "" : "-rotate-90"}`} aria-hidden="true" />
+                    <span className="flex-1">{category}</span>
+                    <span className="font-normal tabular-nums text-gray-600 dark:text-gray-300">{categoryResources.length}</span>
+                  </button>
+                </h2>
+                {isExpanded && (
+                  <ul className="grid gap-x-10 gap-y-6 px-5 pb-6 pt-2 md:grid-cols-2">
+                    {categoryResources.map((resource) => (
+                      <ResourceCard key={resource._id} resource={resource} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
         </div>
-
-        <div className="w-full rounded-2xl border border-gray-200/70 dark:border-white/10 bg-white/70 dark:bg-gray-900/60 backdrop-blur-xl px-4 py-3 shadow-[0_12px_35px_-28px_rgba(15,23,42,0.45)]">
-          <div className="relative flex items-center">
-            <Search className="absolute left-4 text-gray-500" />
-            <input
-              type="text"
-              placeholder="Search resources, categories, or topics..."
-              value={searchTerm}
-              onChange={handleSearch}
-              className="w-full rounded-full border border-gray-200/80 dark:border-white/10 bg-white/90 dark:bg-gray-900/70 py-2.5 pl-11 pr-24 text-sm text-gray-700 dark:text-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition-colors duration-300"
-            />
-            {isSearching && (
-              <div className="absolute right-4 flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                <span className="h-2 w-2 rounded-full bg-rose-400 animate-pulse" />
-                Searching...
-              </div>
-            )}
-          </div>
+      ) : searchTerm ? (
+        <div className="mt-4">
+          <p>Nothing matches &ldquo;{searchTerm}&rdquo;.</p>
+          <button onClick={() => setSearchTerm("")} className="btn-quiet mt-4">
+            Clear the search
+          </button>
         </div>
-
-        {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-4">
-            <p className="text-red-700 dark:text-red-300">{error}</p>
-          </div>
-        )}
-
-        {filteredCategories.length > 0 ? (
-          <div className="space-y-6">
-            {filteredCategories.map((category) => {
-              const categoryResources = resourcesByCategory[category].filter(
-                (resource) => {
-                  if (!searchTerm) return true;
-                  return (
-                    resource.title
-                      .toLowerCase()
-                      .includes(searchTerm.toLowerCase()) ||
-                    resource.description
-                      ?.toLowerCase()
-                      .includes(searchTerm.toLowerCase())
-                  );
-                }
-              );
-              if (categoryResources.length === 0) return null;
-              const isExpanded = expandedCategories.has(category);
-              return (
-                <div
-                  key={category}
-                  className="rounded-3xl border border-gray-200/70 dark:border-white/10 bg-white/80 dark:bg-gray-900/60 backdrop-blur-xl shadow-[0_18px_45px_-35px_rgba(15,23,42,0.6)] overflow-hidden"
-                >
-                  <div className="kg-toggle-heading">
-                    <button
-                      onClick={() => toggleCategory(category)}
-                      className="w-full flex items-center justify-between p-5 hover:bg-white/80 dark:hover:bg-gray-900/80 transition-colors"
-                      aria-expanded={isExpanded}
-                    >
-                      <div className="flex items-center gap-3">
-                        <h4 className="kg-toggle-heading-text text-xl font-semibold text-gray-900 dark:text-white">
-                          {category}
-                        </h4>
-                        <span className="bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 px-3 py-1 rounded-full text-xs font-semibold">
-                          {categoryResources.length}
-                        </span>
-                      </div>
-                      <div className="kg-toggle-card-icon">
-                        <ChevronDown
-                          className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
-                            }`}
-                        />
-                      </div>
-                    </button>
-                  </div>
-                  {isExpanded && (
-                    <div className="border-t border-gray-200/70 dark:border-white/10">
-                      <div className="p-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {categoryResources.map((resource) => (
-                          <ResourceCard
-                            key={resource._id}
-                            resource={resource}
-                            onView={handleResourceClick}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 mx-auto">
-              <BookOpen className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              {searchTerm ? "No matching resources" : "No resources available"}
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              {searchTerm
-                ? "Try adjusting your search terms to find what you're looking for."
-                : "Resources will appear here once they're added to the system."}
-            </p>
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm("")}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Clear Search
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      ) : (
+        <p className="mt-4">No resources have been added yet.</p>
+      )}
     </div>
+    </>
   );
 };
 

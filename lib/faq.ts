@@ -7,17 +7,17 @@ export const landingFaqItems = [
   {
     question: "Is FlagForge completely free?",
     answer:
-      "Yes. FlagForge is free to use with no subscription required. We focus on making cybersecurity education accessible to everyone.",
+      "Yes. FlagForge is free to use with no subscription required. Every challenge, path and lesson is open to everyone.",
   },
   {
     question: "Do I need prior experience in cybersecurity?",
     answer:
-      "No. Challenges range from beginner-friendly to advanced, so you can start small and level up as you learn.",
+      "No. Challenges range from beginner-friendly to advanced, so start with the ones most people have solved.",
   },
   {
     question: "What kinds of challenges are available?",
     answer:
-      "You can practice web exploitation, cryptography, reverse engineering, forensics, binary exploitation, and miscellaneous security puzzles.",
+      "Mostly web exploitation, then forensics, cryptography, OSINT and reverse engineering. There are also single challenges in privilege escalation, malware analysis and IoT.",
   },
   {
     question: "How do points, levels, and badges work?",
@@ -37,6 +37,6 @@ export const landingFaqItems = [
   {
     question: "How often are new challenges added?",
     answer:
-      "We publish new challenges regularly based on community feedback and emerging cybersecurity trends.",
+      "There is no fixed schedule. New challenges appear first on the challenges page when they are published.",
   },
 ] as const;

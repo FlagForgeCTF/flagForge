@@ -82,7 +82,7 @@ const CategoryButton: React.FC<CategoryButtonProps> = ({
         hover:bg-gradient-to-br hover:${getHoverColor(category)}
         rounded-2xl shadow-lg hover:shadow-xl 
         transition-all duration-300 transform hover:scale-105
-        text-white font-medium p-4 flex flex-col justify-center items-center gap-2
+        text-white font-semibold p-4 flex flex-col justify-center items-center gap-2
         ${isSelected ? 'ring-4 ring-rose-300 ring-opacity-75' : ''}
       `}
     >

@@ -1,15 +1,7 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
-import { 
-  Archive, 
-  ExternalLink,
-  Calendar,
-  Tag,
-  Trophy,
-  Filter,
-  Search
-} from 'lucide-react';
 import Loading from '@/components/loading';
 
 interface ArchivedChallenge {
@@ -28,6 +20,7 @@ interface ArchivedChallenge {
 
 const ArchivesPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [challenges, setChallenges] = useState<ArchivedChallenge[]>([]);
   const [filteredChallenges, setFilteredChallenges] = useState<ArchivedChallenge[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -59,9 +52,12 @@ const ArchivesPage: React.FC = () => {
           new Set(challengeData.map((c: ArchivedChallenge) => c.category).filter(Boolean))
         ) as string[];
         setCategories(uniqueCategories);
+      } else {
+        setFailed(true);
       }
     } catch (error) {
       console.error('Error fetching archived challenges:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -94,178 +90,97 @@ const ArchivesPage: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-10 dark:bg-slate-950">
-      <div className="pointer-events-none absolute -top-24 right-[-10%] h-80 w-80 rounded-full bg-purple-200/70 blur-3xl dark:bg-purple-900/30" />
-      <div className="pointer-events-none absolute -bottom-28 left-[-10%] h-96 w-96 rounded-full bg-blue-200/60 blur-3xl dark:bg-blue-900/30" />
-      
-      <div className="relative max-w-7xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70 sm:p-8">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-100/60 via-transparent to-white/40 opacity-70 dark:from-purple-900/20" />
-          <div className="relative">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className="p-3 bg-purple-500 rounded-2xl shadow-lg">
-                <Archive className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 dark:text-gray-100">
-                  PGS CTF 2026 Archive
-                </h1>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  Explore challenges from past CTF competitions
-                </p>
-              </div>
-            </div>
-            <p className="text-gray-600 dark:text-gray-400 max-w-3xl">
-              Browse through our collection of archived CTF challenges. These challenges were part of previous competitions and are now available for practice and learning.
-            </p>
-          </div>
-        </div>
+    <>
+    <Masthead cat>
+      <h1 className="title">Past event challenges</h1>
+      <p className="mt-3 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
+        Challenges from CTFs that have ended, kept here for practice. They don&apos;t add to your score.
+      </p>
 
-        {/* Filters */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-900/70">
-          <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-              Filters
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search challenges..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
-              />
-            </div>
-
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
-            >
-              <option value="All">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={selectedDifficulty}
-              onChange={(e) => setSelectedDifficulty(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-slate-800 dark:text-gray-100"
-            >
-              <option value="All">All Difficulties</option>
-              <option value="Easy">Easy</option>
-              <option value="Medium">Medium</option>
-              <option value="Hard">Hard</option>
-              <option value="Expert">Expert</option>
-            </select>
-          </div>
-
-          <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-            Showing {filteredChallenges.length} of {challenges.length} challenges
-          </div>
-        </div>
-
-        {/* Challenges Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredChallenges.map((challenge) => (
-            <div
-              key={challenge._id}
-              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-6 shadow-lg backdrop-blur transition hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-slate-900/70"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-100/40 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100 dark:from-purple-900/20" />
-              
-              <div className="relative space-y-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 line-clamp-2 mb-2">
-                    {challenge.title}
-                  </h3>
-                  <p className="text-xs text-purple-600 dark:text-purple-400 font-medium">
-                    {challenge.eventName}
-                  </p>
-                </div>
-
-                <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">
-                  {challenge.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                    challenge.challengeType === 'link' 
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                      : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
-                  }`}>
-                    {challenge.challengeType === 'link' ? '🔗 Link' : '📁 File'}
-                  </span>
-                  {challenge.category && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                      <Tag className="w-3 h-3" />
-                      {challenge.category}
-                    </span>
-                  )}
-                  {challenge.difficulty && (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                      challenge.difficulty === 'Easy' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                      challenge.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300' :
-                      challenge.difficulty === 'Hard' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300' :
-                      'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
-                    }`}>
-                      {challenge.difficulty}
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{new Date(challenge.eventDate).toLocaleDateString('en-US', { 
-                      year: 'numeric', 
-                      month: 'long', 
-                      day: 'numeric' 
-                    })}</span>
-                  </div>
-                  {challenge.solveCount !== undefined && (
-                    <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4" />
-                      <span>{challenge.solveCount} solves</span>
-                    </div>
-                  )}
-                </div>
-
-                <a
-                  href={challenge.challengeType === 'link' ? challenge.challengeLink : challenge.challengeFile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-purple-500 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-600 transition w-full justify-center"
-                >
-                  {challenge.challengeType === 'link' ? 'View Challenge' : 'Download File'}
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
+      <div className="mt-8 grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
+        <input
+          type="search"
+          aria-label="Search challenges"
+          placeholder="Search by title or description"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="field"
+        />
+        <select
+          aria-label="Category"
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="field"
+        >
+          <option value="All">All categories</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
           ))}
-        </div>
-
-        {filteredChallenges.length === 0 && (
-          <div className="text-center py-12">
-            <Archive className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" />
-            <p className="text-gray-600 dark:text-gray-400 text-lg">
-              {searchTerm || selectedCategory !== 'All' || selectedDifficulty !== 'All'
-                ? 'No challenges match your filters'
-                : 'No archived challenges available yet'}
-            </p>
-          </div>
-        )}
+        </select>
+        <select
+          aria-label="Difficulty"
+          value={selectedDifficulty}
+          onChange={(e) => setSelectedDifficulty(e.target.value)}
+          className="field"
+        >
+          <option value="All">Any difficulty</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+          <option value="Expert">Expert</option>
+        </select>
       </div>
+    </Masthead>
+    <div className="wrap py-12 lg:py-16">
+      <p aria-live="polite" className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+        {failed
+          ? ""
+          : filteredChallenges.length === challenges.length
+            ? `${challenges.length} challenges`
+            : `${filteredChallenges.length} of ${challenges.length} challenges`}
+      </p>
+
+      <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        {filteredChallenges.map((challenge) => (
+          <li key={challenge._id} className="panel flex flex-col p-6">
+            <h2 className="text-xl font-semibold">{challenge.title}</h2>
+            <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-300">
+              {[
+                challenge.category,
+                challenge.difficulty,
+                challenge.solveCount !== undefined && `${challenge.solveCount} solves`,
+                `${challenge.eventName}, ${new Date(challenge.eventDate).toLocaleDateString("en-US", { year: "numeric", month: "long" })}`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            <p className="mt-3 line-clamp-3 flex-1 break-words">{challenge.description}</p>
+            <a
+              href={challenge.challengeType === "link" ? challenge.challengeLink : challenge.challengeFile}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-quiet mt-5 self-start"
+            >
+              {challenge.challengeType === "link" ? "Open challenge" : "Download file"}
+              <span className="sr-only">: {challenge.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {filteredChallenges.length === 0 && (
+        <p>
+          {failed
+            ? "The archive didn't load. Refresh the page to try again."
+            : challenges.length > 0
+              ? "Nothing matches. Try a shorter search or another category."
+              : "No event challenges have been archived yet."}
+        </p>
+      )}
     </div>
+    </>
   );
 };
 

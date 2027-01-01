@@ -1,5 +1,6 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -44,9 +45,9 @@ interface SubmissionData extends FormData {
 
 // Common styles
 const styles = {
-  input: "w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 placeholder-gray-500 dark:placeholder-gray-400",
-  label: "block uppercase tracking-wide text-gray-700 dark:text-gray-300 text-xs font-bold mb-2",
-  button: "px-6 py-2 rounded-lg font-medium transition duration-200",
+  input: "w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 placeholder-gray-500 dark:placeholder-gray-400",
+  label: "block text-gray-700 dark:text-gray-300 text-xs font-bold mb-2",
+  button: "px-6 py-2 rounded-lg font-semibold transition duration-200",
   section: "border-2 border-gray-200 dark:border-gray-600 rounded-lg p-6 bg-gray-50 dark:bg-gray-700",
   alert: "p-4 border rounded-lg text-center"
 };
@@ -125,8 +126,8 @@ const DifficultySlider = ({ label, value, onChange, description }: {
 }) => (
   <div className="space-y-2">
     <div className="flex items-center justify-between">
-      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
-      <span className="text-sm font-bold text-rose-500 dark:text-rose-400">{value}</span>
+      <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{label}</label>
+      <span className="text-sm font-bold text-red-700 dark:text-red-400">{value}</span>
     </div>
     <div className="group relative">
       <input
@@ -136,7 +137,7 @@ const DifficultySlider = ({ label, value, onChange, description }: {
         step="1"
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value))}
-        className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-rose-500"
+        className="h-11 w-full cursor-pointer accent-amber-400"
       />
       <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
         <span>1</span>
@@ -162,9 +163,9 @@ const DifficultyDisplay = ({ score, difficulty, points, stars }: {
   const percentage = (parseFloat(score) / 5) * 100;
   
   return (
-    <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-rose-50 to-purple-50 dark:from-gray-800 dark:to-gray-700 rounded-xl border-2 border-rose-200 dark:border-rose-800">
+    <div className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-red-200 dark:border-red-800 bg-gray-50 dark:bg-gray-900">
       <div className="relative w-32 h-32 mb-4">
-        <svg className="transform -rotate-90 w-32 h-32">
+        <svg className="-rotate-90 w-32 h-32">
           <circle
             cx="64"
             cy="64"
@@ -183,7 +184,7 @@ const DifficultyDisplay = ({ score, difficulty, points, stars }: {
             fill="none"
             strokeDasharray={`${2 * Math.PI * 56}`}
             strokeDashoffset={`${2 * Math.PI * 56 * (1 - percentage / 100)}`}
-            className="text-rose-500 dark:text-rose-400 transition-all duration-500"
+            className="text-red-500 dark:text-red-400 transition-colors"
             strokeLinecap="round"
           />
         </svg>
@@ -196,11 +197,11 @@ const DifficultyDisplay = ({ score, difficulty, points, stars }: {
         <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">
           points: {score}/5.00
         </p>
-        <p className="text-2xl font-bold text-rose-600 dark:text-rose-400">{difficulty}</p>
+        <p className="text-2xl font-bold text-red-600 dark:text-red-400">{difficulty}</p>
         <div className="flex gap-1 justify-center">
           {[...Array(5)].map((_, i) => (
             <span key={i} className={`text-xl ${i < stars ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`}>
-              ★
+              
             </span>
           ))}
         </div>
@@ -495,7 +496,7 @@ const UploadPage: React.FC = () => {
 
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           <div className="p-6">
             <div className="flex items-center gap-3 mb-6">
               <AlertCircle className="w-8 h-8 text-amber-500 dark:text-amber-400" />
@@ -564,11 +565,11 @@ const UploadPage: React.FC = () => {
               <button
                 onClick={handleConfirmedSubmit}
                 disabled={isSubmitting}
-                className={`${styles.button} bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
+                className={`${styles.button} bg-amber-400 hover:bg-amber-300 text-gray-950 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2`}
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-md animate-spin"></div>
                     Submitting...
                   </>
                 ) : (
@@ -596,24 +597,25 @@ const UploadPage: React.FC = () => {
   const difficultyResult = calculateDifficulty(difficultyFactors);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-rose-100 dark:from-gray-900 dark:to-gray-800 p-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl sm:text-5xl font-bold text-rose-500 dark:text-rose-400">
+    <div>
+      <Masthead>
+        <div className="flex justify-between items-center">
+          <h1 className="text-4xl font-extrabold">
             Upload CTF Challenge
           </h1>
           <button
             onClick={handleLogout}
-            className="bg-gray-500 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+            className="btn-quiet"
           >
             Logout
           </button>
         </div>
-        
+      </Masthead>
+      <div className="wrap py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Form - Left Side */}
           <div className="lg:col-span-2">
-            <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-8">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8">
               <div className="space-y-6">
                 {/* Basic Information */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -696,7 +698,7 @@ const UploadPage: React.FC = () => {
                         <input
                           type="file"
                           onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                          className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 dark:file:bg-rose-900/20 dark:file:text-rose-300"
+                          className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 dark:file:bg-red-900/20 dark:file:text-red-300"
                           accept=".zip,.pdf,.txt,.png,.jpg,.jpeg"
                           required
                         />
@@ -711,7 +713,7 @@ const UploadPage: React.FC = () => {
                 {/* Time Limit Section */}
                 <div className={styles.section}>
                   <div className="flex items-center gap-3 mb-4">
-                    <Clock className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                    <Clock className="w-5 h-5 text-red-500 dark:text-red-400" />
                     <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Time Limit Settings</h3>
                   </div>
                   
@@ -722,9 +724,9 @@ const UploadPage: React.FC = () => {
                         type="checkbox"
                         checked={formData.isTimeLimited}
                         onChange={handleChange}
-                        className="w-4 h-4 text-rose-600 bg-gray-100 border-gray-300 rounded focus:ring-rose-500"
+                        className="h-6 w-6 accent-amber-400"
                       />
-                      <label htmlFor="isTimeLimited" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <label htmlFor="isTimeLimited" className="py-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
                         Enable time-limited room
                       </label>
                     </div>
@@ -748,7 +750,7 @@ const UploadPage: React.FC = () => {
                             id="timeLimitUnit"
                             value={formData.timeLimitUnit}
                             onChange={handleChange}
-                            className="w-full bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 py-3 px-4 rounded-lg focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200"
+                            className="w-full bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 py-3 px-4 rounded-lg focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200"
                           >
                             {TIME_UNITS.map(unit => (
                               <option key={unit.value} value={unit.value}>{unit.label}</option>
@@ -759,8 +761,8 @@ const UploadPage: React.FC = () => {
                     )}
                     
                     {formData.isTimeLimited && formData.timeLimit && calculateExpiryDate() && (
-                      <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                        <p className="text-sm text-blue-700 dark:text-blue-400">
+                      <div className="mt-3 p-3 bg-gray-50 dark:bg-red-900/20 border border-gray-200 dark:border-gray-800 rounded-lg">
+                        <p className="text-sm text-gray-700 dark:text-gray-400">
                           <strong>Room will expire:</strong> {calculateExpiryDate()?.toLocaleString()}
                         </p>
                       </div>
@@ -772,13 +774,13 @@ const UploadPage: React.FC = () => {
                 <div className={styles.section}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <Lightbulb className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                      <Lightbulb className="w-5 h-5 text-red-500 dark:text-red-400" />
                       <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Hints</h3>
                     </div>
                     <button
                       type="button"
                       onClick={addHint}
-                      className="flex items-center gap-2 bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition duration-200"
+                      className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-gray-950 px-3 py-2 rounded-lg text-sm font-semibold transition duration-200"
                     >
                       <Plus className="w-4 h-4" />
                       Add Hint
@@ -794,7 +796,7 @@ const UploadPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => removeHint(hint.id)}
-                              className="text-red-500 hover:text-red-700 transition duration-200"
+                              className="text-red-400 hover:text-red-700 transition duration-200"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -803,25 +805,25 @@ const UploadPage: React.FC = () => {
                         
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           <div className="md:col-span-2">
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Hint Text</label>
+                            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Hint Text</label>
                             <textarea
                               placeholder="Enter hint text..."
                               value={hint.text}
                               onChange={(e) => updateHint(hint.id, 'text', e.target.value)}
                               rows={2}
-                              className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 resize-none placeholder-gray-500 dark:placeholder-gray-400"
+                              className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 resize-none placeholder-gray-500 dark:placeholder-gray-400"
                             />
                           </div>
                           
                           <div>
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Points Deduction</label>
+                            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Points Deduction</label>
                             <input
                               type="number"
                               placeholder="10"
                               min="0"
                               value={hint.pointsDeduction}
                               onChange={(e) => updateHint(hint.id, 'pointsDeduction', e.target.value)}
-                              className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 transition duration-200 placeholder-gray-500 dark:placeholder-gray-400"
+                              className="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg py-2 px-3 focus:outline-none focus:border-red-500 dark:focus:border-red-400 transition duration-200 placeholder-gray-500 dark:placeholder-gray-400"
                             />
                           </div>
                         </div>
@@ -840,9 +842,9 @@ const UploadPage: React.FC = () => {
                     type="submit"
                     onClick={handleInitialSubmit}
                     disabled={isSubmitting}
-                    className="bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 rounded-xl px-8 py-3 text-white font-bold text-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-rose-200 dark:focus:ring-rose-800 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-amber-400 hover:bg-amber-300 rounded-xl px-8 py-3 text-gray-950 font-bold text-lg transition duration-200 focus:outline-none focus:ring-4 focus:ring-red-200 dark:focus:ring-red-800 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Upload Challenge 🚀
+                    Upload Challenge 
                   </button>
                 </div>
               </div>
@@ -852,7 +854,7 @@ const UploadPage: React.FC = () => {
           {/* Difficulty Calculator - Right Side */}
           <div className="lg:col-span-1 space-y-6">
             {/* Difficulty Display */}
-            <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6">
               <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4 text-center">
                 Challenge Rating
               </h2>
@@ -865,7 +867,7 @@ const UploadPage: React.FC = () => {
             </div>
 
             {/* Difficulty Factors */}
-            <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6">
               <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">
                 Difficulty Factors
               </h2>
@@ -906,9 +908,9 @@ const UploadPage: React.FC = () => {
                 />
               </div>
               
-              <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <p className="text-xs text-blue-700 dark:text-blue-400">
-                  <strong>💡 Tip:</strong> Adjust the sliders based on the complexity of your challenge. The points and difficulty rating will automatically update.
+              <div className="mt-6 p-4 bg-gray-50 dark:bg-red-900/20 border border-gray-200 dark:border-gray-800 rounded-lg">
+                <p className="text-xs text-gray-700 dark:text-gray-400">
+                  <strong>Tip:</strong> Adjust the sliders based on the complexity of your challenge. The points and difficulty rating will automatically update.
                 </p>
               </div>
             </div>

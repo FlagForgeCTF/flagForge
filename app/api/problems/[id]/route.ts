@@ -130,6 +130,7 @@ export async function GET(
     const questionData = question.toObject();
     delete questionData.flag;
     delete questionData.hints; // Remove hints from main data
+    delete questionData.uploadedBy; // Admin's email
 
     // Only fetch user-specific data if session exists
     let isDone = false;

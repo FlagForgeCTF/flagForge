@@ -219,8 +219,8 @@ export async function GET(request: NextRequest) {
     }
 
     // Build the query with category filter. Hint text is only served via
-    // /api/problems/[id]/hints once unlocked, so never include it here.
-    let query = QuestionModel.find(baseQuery).select("-flag -hints.text");
+    // /api/problems/[id]/hints once unlocked, so never include it here. uploadedBy is an admin's email.
+    let query = QuestionModel.find(baseQuery).select("-flag -hints.text -uploadedBy");
 
     // Add sorting - newest first by default
     query = query.sort({ createdAt: -1 });

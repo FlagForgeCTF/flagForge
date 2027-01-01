@@ -10,9 +10,10 @@ import Cipher from "../../../public/badges/0x5.png";
 import Forger from "../../../public/badges/0x6.png";
 import Conqueror from "../../../public/badges/0x7.png";
 import Flagforge from "../../../public/flagforge.gif";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import ScoreGraph from "@/components/ScoreGraph";
+import LongCats from "@/components/LongCats";
+import ScoreTrend from "@/components/ScoreTrend";
+import type { Solve } from "@/lib/scoreLine";
 
 interface LeaderboardUser {
   name: string;
@@ -21,7 +22,8 @@ interface LeaderboardUser {
   image: string;
   roomsCompleted: number;
   slug: string;
-  history?: { t: string; points: number }[];
+  /** Only the first five have one */
+  history?: Solve[];
 }
 
 interface Level {
@@ -42,13 +44,6 @@ const LEVELS: Level[] = [
 ];
 
 const getLevel = (score: number) => LEVELS.find((level) => score < level.max)!;
-
-// Medal colours for the top three
-const PODIUM_ACCENTS = [
-  "border-t-amber-400",
-  "border-t-neutral-400",
-  "border-t-orange-400",
-];
 
 const formatAgo = (date: Date, now: number) => {
   const seconds = Math.max(0, Math.round((now - date.getTime()) / 1000));
@@ -132,7 +127,7 @@ const LeaderboardPage = () => {
     <img
       src={getImageSource(user)}
       alt=""
-      className={`${sizeClass} shrink-0 rounded-full object-cover bg-neutral-200 dark:bg-neutral-800`}
+      className={`${sizeClass} shrink-0 rounded-full object-cover bg-gray-800`}
       onError={() => handleImageError(user.name)}
       loading="lazy"
       crossOrigin="anonymous"
@@ -145,8 +140,7 @@ const LeaderboardPage = () => {
     return (
       <Image
         src={level.badge}
-        alt={level.name}
-        title={level.name}
+        alt=""
         width={size}
         height={size}
       />
@@ -166,13 +160,13 @@ const LeaderboardPage = () => {
   if (error && leaderboard.length === 0) {
     return (
       <div className="mx-auto max-w-md px-4 py-32 text-center">
-        <p className="font-medium text-neutral-900 dark:text-neutral-100">
-          Couldn&apos;t load the leaderboard.
+        <p className="text-xl font-bold">
+          The leaderboard didn&apos;t load
         </p>
-        <p className="mt-1 text-sm text-neutral-500">{error}</p>
+        <p className="mt-1">Try again in a moment.</p>
         <button
           onClick={fetchLeaderboard}
-          className="mt-6 rounded-md border border-neutral-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          className="btn-primary mt-6"
         >
           Try again
         </button>
@@ -180,137 +174,57 @@ const LeaderboardPage = () => {
     );
   }
 
-  const podium = leaderboard.slice(0, 3);
-  const rest = leaderboard.slice(3);
+  const details = (user: LeaderboardUser) => (
+    <span className="flex items-center gap-1.5 text-sm text-gray-300 sm:text-base">
+      {renderBadge(user.totalScore, 18)}
+      {getLevel(user.totalScore).name}, {user.roomsCompleted || 0} solved
+    </span>
+  );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-neutral-200 dark:border-neutral-800 pb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Leaderboard</h1>
-            <p className="mt-1 text-sm text-neutral-500">
-              Top 50 players · updated {formatAgo(lastUpdated, now)}
-              {error && " · last refresh failed"}
-            </p>
-          </div>
-          <Link
-            href="/event-scoreboards"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-          >
-            Past event scoreboards
-            <ArrowRight className="h-4 w-4" />
+    <div className="wrap pb-16">
+      <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3 pb-8 pt-8 lg:pt-10">
+        <h1 className="title">Our longest cats</h1>
+        <div className="max-w-sm text-lg text-gray-300">
+          <p>
+            The leaderboard: the longer the cat, the higher the score. Updated {formatAgo(lastUpdated, now)}
+            {error && ". The last refresh failed"}.
+          </p>
+          <Link href="/event-scoreboards" className="link inline-flex min-h-11 items-center text-gray-50">
+            Past event results
           </Link>
         </div>
-
-        {leaderboard.length === 0 ? (
-          <p className="py-20 text-center text-neutral-500">
-            No one has scored yet. Be the first.
-          </p>
-        ) : (
-          <>
-            {/* Top three */}
-            <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-              {podium.map((user, index) => {
-                const level = getLevel(user.totalScore);
-                return (
-                  <li
-                    key={`${user.name}-${user.rank}`}
-                    className={`rounded-lg border border-neutral-200 dark:border-neutral-800 border-t-4 ${PODIUM_ACCENTS[index]} p-5`}
-                  >
-                    <div className="flex items-start justify-between">
-                      {renderAvatar(user, "h-12 w-12")}
-                      <span className="text-sm font-medium tabular-nums text-neutral-500">
-                        #{user.rank}
-                      </span>
-                    </div>
-                    <Link
-                      href={profileHref(user)}
-                      className="mt-4 block truncate font-semibold hover:underline underline-offset-4"
-                    >
-                      {user.name}
-                    </Link>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-sm text-neutral-500">
-                      {renderBadge(user.totalScore, 18)}
-                      <span>{level.name}</span>
-                    </div>
-                    <div className="mt-4 flex gap-6 text-sm">
-                      <div>
-                        <div className="text-lg font-semibold tabular-nums">
-                          {user.totalScore.toLocaleString()}
-                        </div>
-                        <div className="text-neutral-500">points</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-semibold tabular-nums">
-                          {user.roomsCompleted || 0}
-                        </div>
-                        <div className="text-neutral-500">rooms</div>
-                      </div>
-                    </div>
+      </header>
+      {leaderboard.length === 0 ? (
+        <p className="py-20">No one has scored yet.</p>
+      ) : (
+        <>
+          <LongCats players={leaderboard.slice(0, 10)} note={details} />
+          <div className="py-16 lg:py-24">
+            <ScoreTrend players={leaderboard} now={lastUpdated.getTime()} />
+          </div>
+          {leaderboard.length > 10 && (
+            <>
+              <h2 className="heading">Still growing</h2>
+              <ol start={11} className="mt-6 gap-x-16 lg:columns-2">
+                {leaderboard.slice(10).map((user) => (
+                  <li key={`${user.name}-${user.rank}`} className="flex min-h-[4.25rem] break-inside-avoid items-center gap-3 border-t border-gray-700 sm:gap-4">
+                    <span className="w-8 shrink-0 text-xl font-extrabold tabular-nums text-gray-300">{user.rank}</span>
+                    {renderAvatar(user, "h-10 w-10")}
+                    <span className="min-w-0 flex-1">
+                      <Link href={profileHref(user)} className="block truncate text-lg font-bold underline-offset-4 hover:underline">
+                        {user.name}
+                      </Link>
+                      {details(user)}
+                    </span>
+                    <span className="text-lg font-extrabold tabular-nums text-amber-400">{user.totalScore.toLocaleString()}</span>
                   </li>
-                );
-              })}
-            </ol>
-
-            <ScoreGraph players={leaderboard} now={now} />
-
-            {/* Everyone else */}
-            {rest.length > 0 && (
-              <table className="mt-10 w-full text-sm">
-                <thead>
-                  <tr className="border-b border-neutral-200 dark:border-neutral-800 text-left text-neutral-500">
-                    <th scope="col" className="w-12 py-2 pr-2 font-medium">#</th>
-                    <th scope="col" className="py-2 pr-2 font-medium">Player</th>
-                    <th scope="col" className="hidden sm:table-cell py-2 pr-2 font-medium">Level</th>
-                    <th scope="col" className="hidden sm:table-cell py-2 pr-2 text-right font-medium">Rooms</th>
-                    <th scope="col" className="py-2 text-right font-medium">Points</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-900">
-                  {rest.map((user) => {
-                    const level = getLevel(user.totalScore);
-                    return (
-                      <tr
-                        key={`${user.name}-${user.rank}`}
-                        className="hover:bg-neutral-50 dark:hover:bg-neutral-900/60 transition-colors"
-                      >
-                        <td className="py-3 pr-2 tabular-nums text-neutral-500">
-                          {user.rank}
-                        </td>
-                        <td className="py-3 pr-2">
-                          <div className="flex items-center gap-3 min-w-0">
-                            {renderAvatar(user, "h-7 w-7")}
-                            <Link
-                              href={profileHref(user)}
-                              className="truncate font-medium hover:underline underline-offset-4"
-                            >
-                              {user.name}
-                            </Link>
-                          </div>
-                        </td>
-                        <td className="hidden sm:table-cell py-3 pr-2">
-                          <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400">
-                            {renderBadge(user.totalScore, 20)}
-                            <span>{level.name}</span>
-                          </div>
-                        </td>
-                        <td className="hidden sm:table-cell py-3 pr-2 text-right tabular-nums text-neutral-600 dark:text-neutral-400">
-                          {user.roomsCompleted || 0}
-                        </td>
-                        <td className="py-3 text-right font-medium tabular-nums">
-                          {user.totalScore.toLocaleString()}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
-          </>
-        )}
-      </div>
+                ))}
+              </ol>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 };

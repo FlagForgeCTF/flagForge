@@ -1,27 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import { Manrope } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
 import Authprovider from "@/providers/auth-provider";
-import { ThemeProvider } from "@/context/ThemeContext";
 import { Analytics } from "@vercel/analytics/react";
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
+// The only typeface, per Shyena's brand guideline
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
   title: {
-    default: "FlagForge - The Ultimate CTF Platform",
+    default: "FlagForge: free CTF challenges from Nepal",
     template: "%s | FlagForge",
   },
   description:
-    "Join FlagForge, the premier CTF platform to hone your cybersecurity skills with engaging challenges. Compete, learn, and grow your hacking expertise.",
+    "Solve capture the flag challenges in web exploitation, forensics, cryptography, OSINT and reverse engineering. Free, with a public leaderboard.",
   metadataBase: new URL("https://flagforgectf.com"),
   applicationName: "FlagForge CTF",
   referrer: "origin-when-cross-origin",
@@ -57,9 +53,9 @@ export const metadata: Metadata = {
     "google-adsense-account": "ca-pub-2506540900080142",
   },
   openGraph: {
-    title: "FlagForge - The Ultimate CTF Platform",
+    title: "FlagForge: free CTF challenges from Nepal",
     description:
-      "FlagForge is the go-to platform for Capture The Flag (CTF) competitions. Test your hacking skills with thrilling challenges in cybersecurity.",
+      "Solve capture the flag challenges in web exploitation, forensics, cryptography, OSINT and reverse engineering. Free, with a public leaderboard.",
     url: "https://flagforgectf.com",
     siteName: "FlagForge",
     images: [
@@ -76,9 +72,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     site: "@Aryanstha",
-    title: "FlagForge - The Ultimate CTF Platform",
+    title: "FlagForge: free CTF challenges from Nepal",
     description:
-      "Join FlagForge, the leading Capture The Flag platform to enhance your cybersecurity skills. Compete and learn with exciting CTF challenges.",
+      "Solve capture the flag challenges in web exploitation, forensics, cryptography, OSINT and reverse engineering. Free, with a public leaderboard.",
     images: ["/flagforge.gif"],
   },
   icons: {
@@ -91,6 +87,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#0a0d10",
   maximumScale: 5,
   userScalable: true,
 };
@@ -132,14 +129,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark ${manrope.variable}`}
+    >
       <head>
-        {/* Apply the saved/system theme before first paint to avoid a light-mode flash */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("flagforge-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}})();`,
-          }}
-        />
         <script
           id="structured-data"
           type="application/ld+json"
@@ -147,19 +141,17 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${dmSans.className} antialiased transition-colors duration-300 bg-white dark:bg-gray-900 overflow-x-hidden sm:overflow-x-visible`}
+        className="font-sans antialiased"
       >
-        <ThemeProvider>
-          <Authprovider>
-            <div className="mx-auto grid min-h-[100dvh] grid-rows-[auto_1fr_auto]">
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Analytics />
-              <CookieConsent />
-              <Footer />
-            </div>
-          </Authprovider>
-        </ThemeProvider>
+        <Authprovider>
+          <div className="grid min-h-[100dvh] grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
+            <Navbar />
+            <main>{children}</main>
+            <Footer />
+          </div>
+          <Analytics />
+          <CookieConsent />
+        </Authprovider>
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2506540900080142"

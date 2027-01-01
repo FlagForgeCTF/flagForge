@@ -1,8 +1,7 @@
 "use client";
 import { useEffect } from "react";
-import Image from "next/image";
-import image from "@/public/404.png";
-
+import Link from "next/link";
+import PageMessage from "@/components/PageMessage";
 
 export default function Error({
   error,
@@ -12,20 +11,17 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
+    console.error(error);
   }, [error]);
 
   return (
-    <div className="mt-[90px] h-[70vh] w-[50vw] mx-auto my-0 flex flex-col justify-center items-center gap-4">
-
-      <div className="absolute circlePosition w-screen sm:w-[590px] h-[400px] bg-gradient-to-r from-red-500 rounded-[100%] top-[50%] left-[50%]  blur-[90px] translate-x-[-50%] translate-y-[-50%] z-[-1]" />
-
-      <h2 className="text-center text-3xl sm:text-3xl font-extrabold text-gray-600">
-        Something <span className="text-red-500"> went wrong!!</span>😥
-      </h2>
-
-      <div className="">
-        <Image src={image} alt="404image" height={250} width={400} />
-      </div>
-    </div>
+    <PageMessage title="This page failed to load" text="The problem is on our side. Try again, and tell us if it keeps happening.">
+      <button onClick={reset} className="btn-primary">
+        Try again
+      </button>
+      <Link href="/contact" className="btn-quiet">
+        Contact support
+      </Link>
+    </PageMessage>
   );
 }

@@ -11,7 +11,7 @@ export interface SolveStats {
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Sequential single-hue ramp (brand red), empty days stay neutral.
 const LEVELS = [
-  "bg-gray-100 dark:bg-white/5",
+  "bg-gray-200 dark:bg-gray-800",
   "bg-red-200 dark:bg-red-950",
   "bg-red-400 dark:bg-red-800",
   "bg-red-600 dark:bg-red-600",
@@ -35,14 +35,14 @@ const ProfileAnalytics = ({ stats }: { stats?: SolveStats }) => {
   const maxCategory = Math.max(1, ...stats.categories.map((c) => c.count));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-3">
-      <div className="lg:col-span-2 bg-white/60 dark:bg-white/[0.02] backdrop-blur-3xl border border-white dark:border-white/10 rounded-[2.5rem] p-8 shadow-sm">
+    <div className="grid gap-10 lg:grid-cols-3">
+      <div className="lg:col-span-2 min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h3 className="text-sm font-black uppercase tracking-[0.25em] text-gray-400 dark:text-gray-500">Activity</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {yearTotal} solves in the last year · streak{" "}
-            <span className="font-bold text-gray-900 dark:text-white">{stats.currentStreak}d</span> · best{" "}
-            <span className="font-bold text-gray-900 dark:text-white">{stats.longestStreak}d</span>
+          <h2 className="text-xl font-bold">Activity</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {yearTotal} solves in the last year. Streak{" "}
+            <span className="font-bold text-gray-900 dark:text-white">{stats.currentStreak} days</span>, best{" "}
+            <span className="font-bold text-gray-900 dark:text-white">{stats.longestStreak} days</span>
           </p>
         </div>
         <div className="mt-6 overflow-x-auto">
@@ -54,35 +54,35 @@ const ProfileAnalytics = ({ stats }: { stats?: SolveStats }) => {
             {days.map((d) => (
               <div
                 key={d.date}
-                className={`h-[11px] w-[11px] rounded-[2px] ${LEVELS[level(d.count)]}`}
+                className={`h-[11px] w-[11px] rounded-sm ${LEVELS[level(d.count)]}`}
                 title={`${d.count} solve${d.count === 1 ? "" : "s"} on ${d.date}`}
               />
             ))}
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-end gap-1 text-[11px] text-gray-500" aria-hidden>
+        <div className="mt-3 flex items-center justify-end gap-1 text-xs text-gray-600 dark:text-gray-300" aria-hidden>
           Less
           {LEVELS.map((cls) => (
-            <span key={cls} className={`h-[11px] w-[11px] rounded-[2px] ${cls}`} />
+            <span key={cls} className={`h-[11px] w-[11px] rounded-sm ${cls}`} />
           ))}
           More
         </div>
       </div>
 
-      <div className="bg-white/60 dark:bg-white/[0.02] backdrop-blur-3xl border border-white dark:border-white/10 rounded-[2.5rem] p-8 shadow-sm">
-        <h3 className="text-sm font-black uppercase tracking-[0.25em] text-gray-400 dark:text-gray-500">By category</h3>
+      <div className="min-w-0">
+        <h2 className="text-xl font-bold">By category</h2>
         {stats.categories.length === 0 ? (
-          <p className="mt-6 text-sm text-gray-500">No solves yet.</p>
+          <p className="mt-6 text-sm text-gray-600 dark:text-gray-300">No solves yet.</p>
         ) : (
           <ul className="mt-6 space-y-3">
             {stats.categories.map((c) => (
               <li key={c.category} title={`${c.points.toLocaleString()} pts`}>
                 <div className="flex justify-between text-sm">
-                  <span className="font-medium text-gray-900 dark:text-white truncate">{c.category}</span>
-                  <span className="tabular-nums text-gray-500 dark:text-gray-400">{c.count}</span>
+                  <span className="font-semibold text-gray-900 dark:text-white truncate">{c.category}</span>
+                  <span className="tabular-nums text-gray-600 dark:text-gray-300">{c.count}</span>
                 </div>
-                <div className="mt-1 h-1.5 rounded-full bg-gray-100 dark:bg-white/5">
-                  <div className="h-full rounded-full bg-red-600" style={{ width: `${(c.count / maxCategory) * 100}%` }} />
+                <div className="mt-1 h-1.5 rounded-sm bg-gray-200 dark:bg-gray-800">
+                  <div className="h-full rounded-sm bg-red-600" style={{ width: `${(c.count / maxCategory) * 100}%` }} />
                 </div>
               </li>
             ))}

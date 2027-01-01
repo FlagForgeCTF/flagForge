@@ -1,19 +1,50 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
 
+// Sampled from public/flagforge-logo.png: flag and flame red, sunburst amber, flame-core cream.
+// A cold near-black ground (950) up to the logo's cream (50). The site is dark only: <html class="dark">.
+const rock = {
+  50: "#f6efe1",
+  100: "#ece6da",
+  200: "#d3d8da",
+  300: "#a9b5bf",
+  400: "#8fa3b5",
+  500: "#6a7884",
+  600: "#46535e",
+  700: "#2a343d",
+  800: "#1b232a",
+  900: "#12171c",
+  950: "#0a0d10",
+};
+const flag = {
+  50: "#fff1ef",
+  100: "#ffdfdb",
+  200: "#ffc2bb",
+  300: "#ff968b",
+  400: "#ff5b49",
+  500: "#f5392c",
+  600: "#cf251c",
+  700: "#b01f18",
+  800: "#8d1c17",
+  900: "#741d19",
+  950: "#400b09",
+};
+const spark = { ...colors.amber, 300: "#ffc93c", 400: "#feb201", 500: "#e59a00" };
+
 const config: Config = {
   darkMode: ["class"], // enable class-based dark mode
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.ts",
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      fontFamily: {
+        sans: ["var(--font-manrope)", "system-ui", "sans-serif"],
+        // Code and flags only, where 0/O and l/1 must not be confused. No second webfont.
+        mono: ["ui-monospace", "Consolas", "monospace"],
       },
       // Flatter, quieter elevation for a minimal look.
       boxShadow: {
@@ -26,24 +57,32 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius)",
+        "2xl": "var(--radius)",
+        "3xl": "var(--radius)",
       },
-      // Logo palette: slate (anvil), red (flag), amber (sparks). Off-brand hues fold into these site-wide;
+      // Logo palette: red (flag), amber (pole and sparks), and a cold neutral. Off-brand hues fold into these site-wide;
       // green/emerald stay for success and difficulty semantics.
       colors: {
-        gray: colors.slate,
-        neutral: colors.slate,
-        zinc: colors.slate,
-        stone: colors.slate,
-        rose: colors.red,
-        pink: colors.red,
-        orange: colors.amber,
-        yellow: colors.amber,
-        purple: colors.slate,
-        violet: colors.slate,
-        indigo: colors.slate,
-        blue: colors.slate,
-        sky: colors.slate,
-        cyan: colors.slate,
+        slate: rock,
+        gray: rock,
+        neutral: rock,
+        zinc: rock,
+        stone: rock,
+        red: flag,
+        rose: flag,
+        pink: flag,
+        amber: spark,
+        orange: spark,
+        yellow: spark,
+        ember: "#f4692b",
+        white: "#f6efe1",
+        purple: rock,
+        violet: rock,
+        indigo: rock,
+        blue: rock,
+        sky: rock,
+        cyan: rock,
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -94,25 +133,10 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(14px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
-        "float-slow": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
-        "float-gentle": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-up": "fade-up 0.7s ease-out both",
-        "float-slow": "float-slow 8s ease-in-out infinite",
-        "float-gentle": "float-gentle 7s ease-in-out infinite",
       },
     },
   },

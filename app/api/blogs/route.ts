@@ -73,7 +73,10 @@ export async function GET() {
     const getExcerpt = (property: any) => {
       const richText = property?.rich_text;
       if (!Array.isArray(richText) || richText.length === 0) return "";
-      const text = richText.map((item: any) => item.plain_text).join("");
+      const text = richText
+        .map((item: any) => item.plain_text)
+        .join("")
+        .replace(/^\s*#+ .*\n+/, ""); // posts open with their title as a markdown heading
       return text.length > 150 ? `${text.substring(0, 150)}...` : text;
     };
  

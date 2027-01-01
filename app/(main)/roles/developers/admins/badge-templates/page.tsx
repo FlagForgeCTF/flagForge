@@ -1,5 +1,6 @@
 'use client';
 
+import Masthead from "@/components/Masthead";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -173,7 +174,7 @@ const BadgeImageManager = ({
         </h4>
         {loadingImages ? (
           <div className="flex items-center justify-center p-8">
-            <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-6 h-6 border-2 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
             <span className="ml-2 text-gray-600 dark:text-gray-400">Loading images...</span>
           </div>
         ) : badgeImages.length > 0 ? (
@@ -185,9 +186,9 @@ const BadgeImageManager = ({
               >
                 <button
                   onClick={() => onImageSelect(image.path)}
-                  className={`w-full h-full rounded-lg overflow-hidden border-2 transition-all ${
+                  className={`w-full h-full rounded-lg overflow-hidden border-2 transition-colors ${
                     currentImage === image.path
-                      ? 'border-purple-500 ring-2 ring-purple-200 dark:ring-purple-800'
+                      ? 'border-gray-500 ring-2 ring-gray-200 dark:ring-gray-800'
                       : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                   }`}
                   title={image.name}
@@ -206,11 +207,11 @@ const BadgeImageManager = ({
                 <button
                   onClick={() => deleteImage(image._id)}
                   disabled={deleteLoading === image._id}
-                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 disabled:opacity-50"
+                  className="absolute -top-1 -right-1 bg-red-600 text-white rounded-md w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-700 disabled:opacity-50"
                   title="Delete image"
                 >
                   {deleteLoading === image._id ? (
-                    <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-3 h-3 border border-gray-700 border-t-transparent rounded-md animate-spin"></div>
                   ) : (
                     <X className="w-3 h-3" />
                   )}
@@ -245,7 +246,7 @@ const BadgeImageManager = ({
                 />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   {uploadedFile?.name}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -256,7 +257,7 @@ const BadgeImageManager = ({
                 <button
                   onClick={uploadImage}
                   disabled={uploading}
-                  className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm font-medium transition duration-200 disabled:opacity-50"
+                  className="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded text-sm font-semibold transition duration-200 disabled:opacity-50"
                 >
                   {uploading ? 'Uploading...' : 'Upload'}
                 </button>
@@ -266,7 +267,7 @@ const BadgeImageManager = ({
                     setPreviewUrl(null);
                   }}
                   disabled={uploading}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm font-medium transition duration-200 disabled:opacity-50"
+                  className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm font-semibold transition duration-200 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -282,7 +283,7 @@ const BadgeImageManager = ({
                 type="file"
                 accept="image/*"
                 onChange={handleFileSelect}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900 dark:file:text-purple-200 dark:hover:file:bg-purple-800"
+                className="block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100 dark:file:bg-red-900 dark:file:text-gray-200 dark:hover:file:bg-red-800"
               />
               <p className="text-xs text-gray-400 mt-1">
                 Max size: 5MB. Supported formats: JPG, PNG, GIF, SVG, WebP
@@ -571,12 +572,11 @@ const BadgeTemplatesPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-purple-100 dark:from-gray-900 dark:to-gray-800 p-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+    <div>
+      <Masthead>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold text-purple-500 dark:text-purple-400 mb-2">
+            <h1 className="text-4xl font-extrabold">
               Badge Templates
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
@@ -586,26 +586,27 @@ const BadgeTemplatesPage: React.FC = () => {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => router.push('/roles/developers/admins/badges')}
-              className="bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2"
+              className="btn-quiet"
             >
               <Award className="w-4 h-4" />
               <span>Assign Badges</span>
             </button>
             <button
               onClick={() => router.push('/roles/developers/admins/uploads')}
-              className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+              className="btn-quiet"
             >
               Upload Challenge
             </button>
             <button
               onClick={handleLogout}
-              className="bg-gray-500 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200"
+              className="btn-quiet"
             >
               Logout
             </button>
           </div>
         </div>
-
+      </Masthead>
+      <div className="wrap py-10">
         {/* Messages */}
         {error && (
           <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center">
@@ -635,14 +636,14 @@ const BadgeTemplatesPage: React.FC = () => {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
           {/* Templates List */}
           <div className="xl:col-span-8">
-            <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6 sm:p-8">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   Templates ({filteredTemplates.length})
                 </h2>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="bg-purple-500 hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2"
+                  className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-4 py-2 rounded-lg font-semibold transition duration-200 flex items-center space-x-2"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Template</span>
@@ -652,20 +653,20 @@ const BadgeTemplatesPage: React.FC = () => {
               {/* Search and Filters */}
               <div className="flex flex-col sm:flex-row gap-4 mb-6">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <input
                     type="text"
                     placeholder="Search templates..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
+                    className="w-full pl-10 pr-4 py-2 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-gray-500 dark:focus:border-gray-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
                   />
                 </div>
                 <button
                   onClick={() => setShowInactive(!showInactive)}
-                  className={`px-4 py-2 rounded-lg font-medium transition duration-200 flex items-center space-x-2 ${
+                  className={`px-4 py-2 rounded-lg font-semibold transition duration-200 flex items-center space-x-2 ${
                     showInactive
-                      ? 'bg-purple-500 hover:bg-purple-600 text-white'
+                      ? 'bg-amber-400 hover:bg-amber-300 text-gray-950'
                       : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300'
                   }`}
                 >
@@ -688,7 +689,7 @@ const BadgeTemplatesPage: React.FC = () => {
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="flex items-center space-x-4">
-                          <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-gray-200 dark:border-gray-600 flex-shrink-0">
+                          <div className="w-16 h-16 rounded-md overflow-hidden border-2 border-gray-200 dark:border-gray-600 flex-shrink-0">
                             <Image
                               src={template.icon}
                               alt={template.name}
@@ -706,7 +707,7 @@ const BadgeTemplatesPage: React.FC = () => {
                                 {template.name}
                               </h3>
                               {!template.isActive && (
-                                <span className="px-2 py-1 bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-medium rounded-full">
+                                <span className="px-2 py-1 bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-semibold rounded-full">
                                   Inactive
                                 </span>
                               )}
@@ -724,7 +725,7 @@ const BadgeTemplatesPage: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             onClick={() => toggleActiveStatus(template._id, template.isActive, template.name)}
-                            className={`px-3 py-1 rounded-lg font-medium transition duration-200 text-sm ${
+                            className={`px-3 py-1 rounded-lg font-semibold transition duration-200 text-sm ${
                               template.isActive
                                 ? 'bg-red-100 hover:bg-red-200 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400'
                                 : 'bg-green-100 hover:bg-green-200 dark:bg-green-900/20 dark:hover:bg-green-900/40 text-green-700 dark:text-green-400'
@@ -734,14 +735,14 @@ const BadgeTemplatesPage: React.FC = () => {
                           </button>
                           <button
                             onClick={() => handleEdit(template)}
-                            className="bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-400 px-3 py-1 rounded-lg font-medium transition duration-200 flex items-center space-x-1 text-sm"
+                            className="bg-gray-100 hover:bg-gray-200 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-gray-700 dark:text-gray-400 px-3 py-1 rounded-lg font-semibold transition duration-200 flex items-center space-x-1 text-sm"
                           >
                             <Edit className="w-3 h-3" />
                             <span>Edit</span>
                           </button>
                           <button
                             onClick={() => handleDelete(template._id, template.name)}
-                            className="bg-red-100 hover:bg-red-200 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 px-3 py-1 rounded-lg font-medium transition duration-200 flex items-center space-x-1 text-sm"
+                            className="bg-red-100 hover:bg-red-200 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 px-3 py-1 rounded-lg font-semibold transition duration-200 flex items-center space-x-1 text-sm"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Delete</span>
@@ -752,7 +753,7 @@ const BadgeTemplatesPage: React.FC = () => {
                   ))
                 ) : (
                   <div className="text-center py-16">
-                    <Award className="w-16 h-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+                    <Award className="w-16 h-16 text-gray-400 dark:text-gray-400 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                       No Templates Found
                     </h3>
@@ -762,7 +763,7 @@ const BadgeTemplatesPage: React.FC = () => {
                     {!searchTerm && (
                       <button
                         onClick={() => setShowModal(true)}
-                        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium transition duration-200 inline-flex items-center space-x-2"
+                        className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-4 py-2 rounded-lg font-semibold transition duration-200 inline-flex items-center space-x-2"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Create Template</span>
@@ -776,17 +777,17 @@ const BadgeTemplatesPage: React.FC = () => {
 
           {/* Quick Stats Sidebar */}
           <div className="xl:col-span-4">
-            <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6">
               <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">
                 Quick Stats
               </h3>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-red-900/20 rounded-lg">
                   <div className="flex items-center space-x-2">
-                    <Award className="w-5 h-5 text-purple-500 dark:text-purple-400" />
+                    <Award className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                     <span className="text-gray-700 dark:text-gray-300">Total Templates</span>
                   </div>
-                  <span className="font-bold text-purple-600 dark:text-purple-400">
+                  <span className="font-bold text-gray-600 dark:text-gray-400">
                     {templates.length}
                   </span>
                 </div>
@@ -795,7 +796,7 @@ const BadgeTemplatesPage: React.FC = () => {
                     <CheckCircle className="w-5 h-5 text-green-500 dark:text-green-400" />
                     <span className="text-gray-700 dark:text-gray-300">Active Templates</span>
                   </div>
-                  <span className="font-bold text-green-600 dark:text-green-400">
+                  <span className="font-bold text-green-700 dark:text-green-400">
                     {templates.filter(t => t.isActive).length}
                   </span>
                 </div>
@@ -804,7 +805,7 @@ const BadgeTemplatesPage: React.FC = () => {
                     <X className="w-5 h-5 text-red-500 dark:text-red-400" />
                     <span className="text-gray-700 dark:text-gray-300">Inactive Templates</span>
                   </div>
-                  <span className="font-bold text-red-600 dark:text-red-400">
+                  <span className="font-bold text-red-700 dark:text-red-400">
                     {templates.filter(t => !t.isActive).length}
                   </span>
                 </div>
@@ -816,11 +817,11 @@ const BadgeTemplatesPage: React.FC = () => {
         {/* Create/Edit Template Modal */}
         {showModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center space-x-3">
-                    <Award className="w-8 h-8 text-purple-500 dark:text-purple-400" />
+                    <Award className="w-8 h-8 text-gray-500 dark:text-gray-400" />
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                       {editingTemplate ? 'Edit Badge Template' : 'Create Badge Template'}
                     </h2>
@@ -837,7 +838,7 @@ const BadgeTemplatesPage: React.FC = () => {
                   {/* Form Fields */}
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                         Badge Name *
                       </label>
                       <input
@@ -845,13 +846,13 @@ const BadgeTemplatesPage: React.FC = () => {
                         value={formData.name}
                         onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                         placeholder="Enter badge name..."
-                        className="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
+                        className="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-gray-500 dark:focus:border-gray-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                         Description *
                       </label>
                       <textarea
@@ -859,13 +860,13 @@ const BadgeTemplatesPage: React.FC = () => {
                         onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                         placeholder="Describe what this badge represents..."
                         rows={4}
-                        className="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none transition duration-200"
+                        className="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-gray-500 dark:focus:border-gray-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none transition duration-200"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                         Badge Color
                       </label>
                       <div className="flex items-center space-x-4">
@@ -880,7 +881,7 @@ const BadgeTemplatesPage: React.FC = () => {
                           value={formData.color}
                           onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
                           placeholder="#8B5CF6"
-                          className="flex-1 px-4 py-2 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
+                          className="flex-1 px-4 py-2 border-2 border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:border-gray-500 dark:focus:border-gray-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition duration-200"
                         />
                       </div>
                     </div>
@@ -891,9 +892,9 @@ const BadgeTemplatesPage: React.FC = () => {
                           type="checkbox"
                           checked={formData.isActive}
                           onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                          className="w-4 h-4 text-purple-500 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                          className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                         />
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                           Active (available for assignment)
                         </span>
                       </label>
@@ -902,7 +903,7 @@ const BadgeTemplatesPage: React.FC = () => {
                     {/* Preview */}
                     {formData.icon && (
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                           Preview
                         </label>
                         <div className="flex items-center space-x-4 p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg">
@@ -933,7 +934,7 @@ const BadgeTemplatesPage: React.FC = () => {
 
                   {/* Badge Image Manager */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                       Badge Icon *
                     </label>
                     <div className="border-2 border-gray-200 dark:border-gray-600 rounded-lg p-4 max-h-96 overflow-y-auto">
@@ -952,18 +953,18 @@ const BadgeTemplatesPage: React.FC = () => {
                     type="button"
                     onClick={resetForm}
                     disabled={isSubmitting}
-                    className="px-6 py-2 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-2 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-semibold transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting || !formData.name.trim() || !formData.description.trim() || !formData.icon.trim()}
-                    className="px-6 py-2 bg-purple-500 hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700 text-white rounded-lg font-medium transition duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-gray-950 rounded-lg font-semibold transition duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-full animate-spin"></div>
                         <span>{editingTemplate ? 'Updating...' : 'Creating...'}</span>
                       </>
                     ) : (

@@ -59,7 +59,7 @@ const AdminNavigation: React.FC = () => {
   return (
     <div className="mb-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-4 flex items-center gap-2">
-        <Shield className="h-5 w-5 text-red-500" />
+        <Shield className="h-5 w-5 text-red-400" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
           Admin Navigation
         </h3>
@@ -78,10 +78,10 @@ const AdminNavigation: React.FC = () => {
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200'
               }`}
             >
-              <link.icon className={`h-5 w-5 ${isActive ? 'text-red-500' : 'text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'}`} />
+              <link.icon className={`h-5 w-5 ${isActive ? 'text-red-400' : 'text-gray-300 group-hover:text-gray-700 dark:group-hover:text-gray-300'}`} />
               <div>
                 <div className="text-xs font-semibold">{link.label}</div>
-                <div className="text-[10px] text-gray-500 dark:text-gray-500">{link.description}</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400">{link.description}</div>
               </div>
             </Link>
           );
